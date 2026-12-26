@@ -2,10 +2,10 @@
 # Manage upstream FRP/Lolia-FRP binaries without embedding them in the LuCI package.
 set -eu
 
-ENGINE="\${1:-}"
-MODE="\${2:-}"
-ROLE="\${3:-}"
-SOURCE="\${4:-}"
+ENGINE="${1:-}"
+MODE="${2:-}"
+ROLE="${3:-}"
+SOURCE="${4:-}"
 BIN_DIR="/usr/bin"
 STAGE="/tmp/lolia-frp-binary.$$"
 LOCK="/var/lock/lolia-frp-binary-manager.lock"
@@ -85,7 +85,7 @@ install_one() {
 	cp "$source" "$staged" || fail "cannot stage $role binary"
 	chmod 700 "$staged" || fail "cannot set permissions on staged $role binary"
 	check_binary "$staged" >/dev/null
-	backup="\${destination}.previous"
+	backup="${destination}.previous"
 	if [ -e "$destination" ]; then
 		cp -p "$destination" "$backup" || fail "cannot back up existing binary: $destination"
 	fi
@@ -127,11 +127,11 @@ case "$MODE" in
 		download "$api" "$STAGE/release.json"
 		tag="$(jsonfilter -i "$STAGE/release.json" -e '@.tag_name' 2>/dev/null)"
 		[ -n "$tag" ] || fail "cannot determine latest release tag from $repository"
-		version="\${tag#v}"
+		version="${tag#v}"
 		if [ "$ENGINE" = "frp" ]; then
-			asset="frp_\${version}_linux_\${arch}.tar.gz"
+			asset="frp_${version}_linux_${arch}.tar.gz"
 		else
-			asset="LoliaFrp_linux_\${arch}.tar.gz"
+			asset="LoliaFrp_linux_${arch}.tar.gz"
 		fi
 		base="https://github.com/$repository/releases/download/$tag"
 		download "$base/$asset" "$STAGE/$asset"
