@@ -173,7 +173,8 @@ import_button.write = function()
 	if target ~= "client" and target ~= "server" then
 		error(translate("导入目标无效"))
 	end
-	if type(source) ~= "string" or not source:match("^" .. STAGE_DIR:gsub("/", "%%/") .. "/[%w%._%-]+%.toml$") then
+	if type(source) ~= "string" or source:sub(1, #STAGE_DIR + 1) ~= STAGE_DIR .. "/" or
+		not source:match("/[%w%._%-]+%.toml$") then
 		error(translate("请先上传并选择一个 TOML 文件"))
 	end
 	local stat = fs.stat(source)
@@ -265,7 +266,8 @@ listing.cfgvalue = function()
 	local items = {}
 	if fs.access(BACKUP_DIR) then
 		for name in fs.dir(BACKUP_DIR) do
-			if name:match("^(frpc%.toml|frps%.toml)%.%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d") and name:match("%.bak$") then
+			if (name:match("^frpc%.toml%.%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d") or
+				name:match("^frps%.toml%.%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d")) and name:match("%.bak$") then
 				items[#items + 1] = name
 			end
 		end
