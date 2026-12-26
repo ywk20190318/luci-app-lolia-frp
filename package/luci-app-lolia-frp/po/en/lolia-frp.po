@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Language: en\\n"
+
+msgid "FRP 管理"
+msgstr "FRP Manager"
+
+msgid "FRP / Lolia-FRP"
+msgstr "FRP / Lolia-FRP"
+
+msgid "总览与配置"
+msgstr "Overview & Configuration"
+
+msgid "统一管理原版 FRP 与 Lolia-FRP。两套程序独立选择，客户端和服务端 TOML 分别保存。"
+msgstr "Manage upstream FRP and Lolia-FRP from one interface. Select the implementation and maintain separate client and server TOML files."
+
+msgid "运行设置"
+msgstr "Runtime Settings"
+
+msgid "程序版本"
+msgstr "Implementation"
+
+msgid "原版 FRP"
+msgstr "Upstream FRP"
+
+msgid "启用客户端"
+msgstr "Enable Client"
+
+msgid "启用服务端"
+msgstr "Enable Server"
+
+msgid "客户端 TOML"
+msgstr "Client TOML"
+
+msgid "服务端 TOML"
+msgstr "Server TOML"
+
+msgid "独立保存，不会由 UCI 自动生成或覆盖。"
+msgstr "Stored separately; UCI will not generate or overwrite this file."
+
+msgid "程序检测"
+msgstr "Binary Detection"
