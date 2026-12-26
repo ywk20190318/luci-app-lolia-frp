@@ -163,3 +163,71 @@ msgstr "Lolia-FRP クライアント（このファイル名で配置）"
 msgid "Lolia-FRP 服务端（请按此文件名放置）"
 msgstr "Lolia-FRP サーバー（このファイル名で配置）"
 
+msgid "保存前使用当前所选二进制的 verify 命令校验；校验失败不会覆盖原配置。"
+msgstr "保存前に選択した実行ファイルの verify コマンドで検証します。検証に失敗した場合、現在の設定は上書きされません。"
+
+msgid "配置内容不能为空"
+msgstr "設定内容を空にすることはできません"
+
+msgid "配置文件超过 1 MiB 限制"
+msgstr "設定ファイルが 1 MiB の上限を超えています"
+
+msgid "未找到当前版本的可执行文件，无法调用其 verify 命令校验配置"
+msgstr "選択した実行ファイルが見つからないため、verify コマンドで検証できません"
+
+msgid "无法创建临时校验文件"
+msgstr "一時検証ファイルを作成できません"
+
+msgid "TOML 校验失败"
+msgstr "TOML の検証に失敗しました"
+
+msgid "无法创建备份目录"
+msgstr "バックアップディレクトリを作成できません"
+
+msgid "导入目标"
+msgstr "インポート先"
+
+msgid "选择要导入的 TOML 文件"
+msgstr "インポートする TOML ファイルを選択"
+
+msgid "导入配置"
+msgstr "設定をインポート"
+
+msgid "校验并导入"
+msgstr "検証してインポート"
+
+msgid "导入目标无效"
+msgstr "インポート先が無効です"
+
+msgid "请先上传并选择一个 TOML 文件"
+msgstr "先に TOML ファイルをアップロードして選択してください"
+
+msgid "导入文件不存在或超过 1 MiB 限制"
+msgstr "インポートファイルが存在しないか、1 MiB の上限を超えています"
+
+msgid "导入失败"
+msgstr "インポートに失敗しました"
+
+msgid "导出配置"
+msgstr "設定のエクスポート"
+
+msgid "下载客户端配置"
+msgstr "クライアント設定をダウンロード"
+
+msgid "下载服务端配置"
+msgstr "サーバー設定をダウンロード"
+
+msgid "配置备份与恢复"
+msgstr "設定のバックアップと復元"
+
+msgid "恢复"
+msgstr "復元"
+
+msgid "恢复此备份"
+msgstr "このバックアップを復元"
+
+msgid "备份文件读取失败"
+msgstr "バックアップファイルを読み込めません"
+
+msgid "备份校验失败"
+msgstr "バックアップの検証に失敗しました"
