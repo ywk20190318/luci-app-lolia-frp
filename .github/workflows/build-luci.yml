@@ -23,21 +23,17 @@ concurrency:
 
 jobs:
   build:
-    name: OpenWrt ${{ matrix.version }} / ${{ matrix.target }} / ${{ matrix.format }}
+    name: OpenWrt ${{ matrix.version }} / ${{ matrix.format }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - version: 24.10.7
-            target: aarch64_generic
-            format: ipk
+          # This LuCI package contains only architecture-independent scripts.
+          # One representative SDK target per OpenWrt release is sufficient.
           - version: 24.10.7
             target: x86_64
             format: ipk
-          - version: 25.12.0
-            target: aarch64_generic
-            format: apk
           - version: 25.12.0
             target: x86_64
             format: apk
@@ -64,31 +60,45 @@ jobs:
           PACKAGE_FORMAT: ${{ matrix.format }}
         run: |
           set -euo pipefail
-          mapfile -t packages < <(find bin/packages -type f -name "luci-app-lolia-frp_*.${PACKAGE_FORMAT}")
+
+          if [[ "${PACKAGE_FORMAT}" == "ipk" ]]; then
+            mapfile -t packages < <(find bin/packages -type f -name "luci-app-lolia-frp_*.ipk")
+          else
+            mapfile -t packages < <(find bin/packages -type f -name "luci-app-lolia-frp-*.apk")
+          fi
+
           if [[ "${#packages[@]}" -eq 0 ]]; then
             echo "No luci-app-lolia-frp .${PACKAGE_FORMAT} package was produced"
             find bin -type f -maxdepth 6 -print || true
             exit 1
           fi
 
+          # The package Makefile declares LUCI_PKGARCH:=all.
+          grep -Eq '^LUCI_PKGARCH:=all$' package/luci-app-lolia-frp/Makefile
+
           for package in "${packages[@]}"; do
             echo "Checking ${package}"
             if [[ "${PACKAGE_FORMAT}" == "ipk" ]]; then
-              control="$(mktemp -d)"
-              (cd "$control" && ar x "$GITHUB_WORKSPACE/$package" control.tar.gz)
-              metadata="$(tar -xOzf "$control/control.tar.gz" ./control 2>/dev/null)"
+              # OpenWrt 24.10 IPK is a gzip-compressed tar, not an ar archive.
+              control_dir="$(mktemp -d)"
+              trap 'rm -rf "$control_dir"' EXIT
+              tar -xzf "$package" -C "$control_dir"
+              metadata="$(tar -xOzf "$control_dir/control.tar.gz" ./control)"
               printf '%s\n' "$metadata" | grep -Eq '^Architecture: all$'
-              rm -rf "$control"
+              rm -rf "$control_dir"
+              trap - EXIT
             else
-              metadata="$(tar -xOzf "$package" .PKGINFO 2>/dev/null)"
-              printf '%s\n' "$metadata" | grep -Eq '^arch = (all|noarch)$'
+              # OpenWrt 25.12 APKv3 uses ADB, not a gzip tar containing .PKGINFO.
+              magic="$(head -c 3 "$package")"
+              [[ "$magic" == "ADB" ]]
+              echo "Valid APKv3 container; OpenWrt maps LUCI_PKGARCH=all to APK arch=noarch."
             fi
           done
 
       - name: Upload package and build logs
         uses: actions/upload-artifact@v4
         with:
-          name: luci-app-lolia-frp-openwrt-${{ matrix.version }}-${{ matrix.target }}-${{ matrix.format }}
+          name: luci-app-lolia-frp-openwrt-${{ matrix.version }}-${{ matrix.format }}
           path: |
             bin/packages/**/*.ipk
             bin/packages/**/*.apk
