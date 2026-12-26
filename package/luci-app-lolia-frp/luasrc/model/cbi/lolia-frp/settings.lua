@@ -70,7 +70,7 @@ sync.write = function()
 	if selected ~= "frp" and selected ~= "lolia" then
 		error(translate("程序版本无效"))
 	end
-	local rc = sys.call("/usr/libexec/lolia-frp/binary-manager " .. selected .. " sync all")
+	local rc = sys.call("/bin/sh /usr/libexec/lolia-frp/binary-manager " .. selected .. " sync all")
 	if rc ~= 0 then
 		error(translate("自动同步失败，请检查设备架构、网络连接和上游 Release 资源"))
 	end
@@ -342,7 +342,7 @@ links.rawhtml = true
 links.cfgvalue = function()
 	return [[
 <div class="cbi-value-description">
-<p>]] .. translate("本插件仅提供 LuCI 管理界面，不包含 FRP 或 Lolia-FRP 可执行文件。请从项目官方发布页面下载适合设备架构的程序，并手动安装到下方指定路径。") .. [[</p>
+<p>]] .. translate("本插件仅提供 LuCI 管理界面，不将 FRP 或 Lolia-FRP 可执行文件打入安装包。可使用上方自动同步功能，或手动上传已有的客户端/服务端二进制。") .. [[</p>
 <ul>
 <li><strong>]] .. translate("上游 FRP") .. [[</strong>：
 <a href="https://github.com/fatedier/frp" target="_blank" rel="noopener">]] .. translate("官方仓库") .. [[</a> ·
