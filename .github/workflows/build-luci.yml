@@ -125,9 +125,10 @@ jobs:
         run: |
           set -euo pipefail
           find release-assets -type f -maxdepth 4 -print
-          mapfile -t packages < <(find release-assets -type f \\( -name 'luci-app-lolia-frp_*.ipk' -o -name 'luci-app-lolia-frp-*.apk' \\))
-          if [[ "${#packages[@]}" -lt 2 ]]; then
-            echo "Expected both IPK and APK packages; found ${#packages[@]}"
+          mapfile -t ipk_packages < <(find release-assets -type f -name 'luci-app-lolia-frp_*.ipk')
+          mapfile -t apk_packages < <(find release-assets -type f -name 'luci-app-lolia-frp-*.apk')
+          if [[ "${#ipk_packages[@]}" -lt 1 || "${#apk_packages[@]}" -lt 1 ]]; then
+            echo "Expected at least one IPK and one APK package"
             exit 1
           fi
 
