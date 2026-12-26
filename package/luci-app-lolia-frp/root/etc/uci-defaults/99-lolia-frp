@@ -1,0 +1,12 @@
+#!/bin/sh
+
+mkdir -p /etc/lolia-frp/backups
+[ -f /etc/lolia-frp/frpc.toml ] || : > /etc/lolia-frp/frpc.toml
+[ -f /etc/lolia-frp/frps.toml ] || : > /etc/lolia-frp/frps.toml
+
+touch /etc/sysupgrade.conf
+grep -qxF '/etc/lolia-frp/' /etc/sysupgrade.conf || echo '/etc/lolia-frp/' >> /etc/sysupgrade.conf
+grep -qxF '/etc/config/lolia-frp' /etc/sysupgrade.conf || echo '/etc/config/lolia-frp' >> /etc/sysupgrade.conf
+
+/etc/init.d/lolia-frp enable
+exit 0
