@@ -51,7 +51,7 @@ jobs:
         uses: openwrt/gh-action-sdk@v8
         env:
           ARCH: ${{ matrix.target }}-${{ matrix.version }}
-          FEED_DIR: ${{ github.workspace }}/package
+          FEED_DIR: ${{ github.workspace }}
           FEEDNAME: lolia
           PACKAGES: luci-app-lolia-frp
           INDEX: 0
