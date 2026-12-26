@@ -1,6 +1,6 @@
 # luci-app-lolia-frp — OpenWrt / ImmortalWrt LuCI 管理插件
 
-本仓库只交付 LuCI 管理界面安装包：**IPK（OpenWrt 24.10 / opkg）和 APK（OpenWrt 25.12 / apk）**。安装包为架构无关的界面包；不编译、不分发、不下载、不安装或更新任何 FRP/Lolia-FRP 二进制。
+本仓库只交付 LuCI 管理界面安装包：**IPK（OpenWrt 24.10 / opkg）和 APK（OpenWrt 25.12 / apk）**。安装包为架构无关的界面包；不编译、不分发，也不将 FRP/Lolia-FRP 二进制打入安装包或 Release。用户可在设备端通过 LuCI 自动同步上游二进制，或手动上传已有二进制。
 
 ## 功能
 
@@ -25,7 +25,7 @@
 - 上游 FRP：<https://github.com/fatedier/frp> · <https://gofrp.org/> · <https://github.com/fatedier/frp/releases>
 - Lolia-FRP：<https://github.com/Lolia-FRP/lolia-frp> · <https://lolia.link/> · <https://docs.lolia.link/> · <https://github.com/Lolia-FRP/lolia-frp/releases>
 
-请根据设备 CPU 架构和系统环境下载程序。Lolia-FRP 的发布包中可执行文件默认名为 `frpc`；如需由本插件以 Lolia-FRP 模式管理，请将其放置为 `/usr/bin/lolia-frpc`。服务端对应文件为 `lolia-frps`。本插件不会代替用户下载或重命名二进制。
+在 LuCI 页面可选择“自动同步上游最新版本”，插件会识别设备 CPU 架构，下载所选官方 Release 的 Linux 压缩包，校验 SHA256，并测试客户端/服务端二进制后安装。也可分别手动上传客户端和服务端可执行文件；安装前会执行 `--version` 检查，失败不会覆盖原文件。旧文件会保留为 `.previous`。标准 FRP 与 Lolia-FRP 使用独立路径，切换程序类型不会混用二进制。自动同步需要设备具备 HTTPS 下载、`jsonfilter`、`tar` 和 `sha256sum`。
 
 ## 配置与持久化
 
