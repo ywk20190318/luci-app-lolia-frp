@@ -1,10 +1,12 @@
 #!/bin/sh
 
 mkdir -p /etc/lolia-frp/backups
-[ -f /etc/lolia-frp/frpc.toml ] || : > /etc/lolia-frp/frpc.toml
-[ -f /etc/lolia-frp/frps.toml ] || : > /etc/lolia-frp/frps.toml
+[ -f /etc/lolia-frp/frpc.toml ] || install -m 600 /dev/null /etc/lolia-frp/frpc.toml
+[ -f /etc/lolia-frp/frps.toml ] || install -m 600 /dev/null /etc/lolia-frp/frps.toml
+chmod 700 /etc/lolia-frp/backups
+chmod 600 /etc/lolia-frp/frpc.toml /etc/lolia-frp/frps.toml
 
-# Set Simplified Chinese only when LuCI has no explicit language preference.
+# Default to Simplified Chinese only if no explicit LuCI language is configured.
 current_lang="$(uci -q get luci.main.lang 2>/dev/null)"
 if [ -z "$current_lang" ] || [ "$current_lang" = "auto" ]; then
 	uci set luci.main.lang='zh_cn'

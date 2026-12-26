@@ -1,39 +1,42 @@
-# Lolia-FRP — OpenWrt 一体化 LuCI 管理包
+# luci-app-lolia-frp — OpenWrt / ImmortalWrt LuCI 管理插件
 
-本项目的核心交付物是 **一个完整的、架构无关的 LuCI 管理 IPK（all 版本）**，不是 FRPC/FRPS 二进制集合。
+本仓库交付一个架构无关的 LuCI 管理 IPK（`Architecture: all`），用于统一管理上游 FRP 与 Lolia-FRP。**本仓库不编译、不分发、不维护 frpc/frps 二进制文件**；请自行安装对应平台的程序文件。
 
-## 目标交付
+## 功能
 
-- 单一 LuCI 中文管理界面，同时管理原版 FRP 与 Lolia-FRP。
-- 在界面中选择使用原版 FRP 或 Lolia-FRP；客户端、服务端分别启停。
-- 客户端与服务端 TOML 独立编辑、导入/粘贴、持久化和备份。
-- TOML 不由 UCI 自动生成或覆盖。
-- 一个 LuCI 包面向不同 OpenWrt 设备架构，使用 `Architecture: all`。
-- 运行时检测四种可执行文件：`frpc`、`frps`、`lolia-frpc`、`lolia-frps`。
+- 一个中文 LuCI 界面管理原版 FRP 与 Lolia-FRP。
+- 客户端、服务端独立启停，独立 TOML 配置。
+- 保存 TOML 时自动备份旧配置；启用中的对应服务会自动重启。
+- 显示程序文件检测、客户端/服务端进程状态及最近系统日志。
+- 配置与备份目录加入 sysupgrade 保留清单。
+- 默认简体中文，支持简体中文、英文、日文。
 
-## 固定路径
+## 程序文件（由用户自行提供）
 
-| 用途 | 路径 |
-|---|---|
-| 原版客户端/服务端 | `/usr/bin/frpc`、`/usr/bin/frps` |
-| Lolia 客户端/服务端 | `/usr/bin/lolia-frpc`、`/usr/bin/lolia-frps` |
-| UCI 管理参数 | `/etc/config/lolia-frp` |
-| 客户端 TOML | `/etc/lolia-frp/frpc.toml` |
-| 服务端 TOML | `/etc/lolia-frp/frps.toml` |
-| TOML 备份 | `/etc/lolia-frp/backups/` |
+| 版本 | 客户端 | 服务端 |
+|---|---|---|
+| 上游 FRP | `/usr/bin/frpc` | `/usr/bin/frps` |
+| Lolia-FRP | `/usr/bin/lolia-frpc` | `/usr/bin/lolia-frps` |
 
-## 当前实现状态
+选择的实现必须与配置文件格式兼容。程序缺失或配置为空时，服务不会启动。
 
-已建立 `package/luci-app-lolia-frp/` 的 LuCI 包骨架，包括中文菜单、统一设置页、程序版本选择、客户端/服务端开关、TOML 文件编辑与备份、init 服务及升级保留规则。
+## 配置与持久化
 
-**尚未完成正式 SDK 编译与设备实测。** 当前先完成 LuCI 功能，再验证 `Architecture: all` IPK。FRPC/FRPS 二进制属于可选运行时依赖，不是本项目的主要交付目标，也不会塞进这个 all 架构 LuCI 包。
+- UCI：`/etc/config/lolia-frp`
+- 客户端 TOML：`/etc/lolia-frp/frpc.toml`
+- 服务端 TOML：`/etc/lolia-frp/frps.toml`
+- 自动备份：`/etc/lolia-frp/backups/`
 
-## SDK 编译
+TOML 是独立文件，不会由 UCI 自动生成或覆盖。每次通过 LuCI 保存时先备份旧文件。升级保留同时通过 `/etc/sysupgrade.conf` 维护。
 
-在匹配的 OpenWrt/ImmortalWrt SDK 中：
+## 构建
+
+GitHub Actions 在 OpenWrt 24.10.7 SDK 下分别使用 aarch64_generic 和 x86_64 SDK 构建并检查 IPK 控制信息中的 `Architecture: all`。两种 SDK 构建出的包应保持架构无关。手动触发：Actions → Build LuCI IPK。
+
+本地 SDK：
 
 ```sh
 make package/luci-app-lolia-frp/compile V=s
 ```
 
-本包声明 `LUCI_PKGARCH:=all`。最终仍需用 SDK 检查生成 IPK 的控制信息确实为 `Architecture: all`。
+构建成功与设备实测状态以 GitHub Actions 结果和实际安装测试为准；未通过验证前不宣称兼容性已完成。

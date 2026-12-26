@@ -1,0 +1,71 @@
+name: Build LuCI IPK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package/luci-app-lolia-frp/**"
+      - ".github/workflows/build-luci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "package/luci-app-lolia-frp/**"
+      - ".github/workflows/build-luci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: luci-ipk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: OpenWrt 24.10.7 / ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - aarch64_generic
+          - x86_64
+    steps:
+      - name: Checkout package feed
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build with official OpenWrt SDK
+        uses: openwrt/gh-action-sdk@v8
+        env:
+          ARCH: ${{ matrix.target }}-24.10.7
+          FEEDNAME: lolia
+          PACKAGES: luci-app-lolia-frp
+          INDEX: 0
+          NO_REFRESH_CHECK: 1
+          NO_SHFMT_CHECK: 1
+
+      - name: Verify architecture-independent package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(find bin/packages -type f -name 'luci-app-lolia-frp_*.ipk')
+          test "${#packages[@]}" -gt 0
+          for package in "${packages[@]}"; do
+            echo "Checking $package"
+            control="$(mktemp -d)"
+            (cd "$control" && ar x "$GITHUB_WORKSPACE/$package" control.tar.gz)
+            tar -xOzf "$control/control.tar.gz" ./control 2>/dev/null | grep -Eq '^Architecture: all$'
+            rm -rf "$control"
+          done
+
+      - name: Upload IPK and build logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-lolia-frp-openwrt-24.10.7-${{ matrix.target }}
+          path: |
+            bin/packages/**/*.ipk
+            logs/**
+          if-no-files-found: error
+          retention-days: 30
