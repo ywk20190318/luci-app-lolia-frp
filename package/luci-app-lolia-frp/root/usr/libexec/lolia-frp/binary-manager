@@ -135,8 +135,13 @@ case "$MODE" in
 		fi
 		base="https://github.com/$repository/releases/download/$tag"
 		download "$base/$asset" "$STAGE/$asset"
-		download "$base/sha256sum.txt" "$STAGE/sha256sum.txt"
-		expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name {print $1; exit}' "$STAGE/sha256sum.txt")"
+		if [ "$ENGINE" = "frp" ]; then
+			checksum_file="frp_sha256_checksums.txt"
+		else
+			checksum_file="sha256sum.txt"
+		fi
+		download "$base/$checksum_file" "$STAGE/$checksum_file"
+		expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name {print $1; exit}' "$STAGE/$checksum_file")"
 		[ -n "$expected" ] || fail "release checksum entry not found for $asset"
 		actual="$(sha256sum "$STAGE/$asset" | awk '{print $1}')"
 		[ "$actual" = "$expected" ] || fail "SHA256 verification failed for $asset"
