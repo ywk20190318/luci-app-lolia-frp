@@ -1,6 +1,13 @@
 local fs = require "nixio.fs"
 local sys = require "luci.sys"
 local util = require "luci.util"
+local http = require "luci.http"
+local uci = require "luci.model.uci".cursor()
+
+local CONFIG_DIR = "/etc/lolia-frp"
+local BACKUP_DIR = CONFIG_DIR .. "/backups"
+local STAGE_DIR = "/etc/luci-uploads/lolia-frp"
+local MAX_CONFIG_SIZE = 1024 * 1024
 
 local m = Map("lolia-frp", translate("FRP / Lolia-FRP"),
 	translate("统一管理原版 FRP 与 Lolia-FRP。客户端和服务端 TOML 独立保存，不由 UCI 生成。"))
@@ -18,60 +25,192 @@ client.rmempty = false
 local server = s:option(Flag, "server_enable", translate("启用服务端"))
 server.rmempty = false
 
-local function toml_option(title, filename, description)
+local function binary_for(role)
+	local selected = uci:get("lolia-frp", "main", "engine") or "frp"
+	if selected == "lolia" then
+		return role == "client" and "/usr/bin/lolia-frpc" or "/usr/bin/lolia-frps"
+	end
+	return role == "client" and "/usr/bin/frpc" or "/usr/bin/frps"
+end
+
+local function validate_toml(role, value)
+	if type(value) ~= "string" or value == "" then
+		return nil, translate("配置内容不能为空")
+	end
+	if #value > MAX_CONFIG_SIZE then
+		return nil, translate("配置文件超过 1 MiB 限制")
+	end
+
+	local binary = binary_for(role)
+	if not fs.access(binary, "x") then
+		return nil, translate("未找到当前版本的可执行文件，无法调用其 verify 命令校验配置") .. "：" .. binary
+	end
+
+	local tmp = "/tmp/lolia-frp-validate-" .. role .. ".toml"
+	local log = "/tmp/lolia-frp-verify-" .. role .. ".log"
+	if not fs.writefile(tmp, value) then
+		return nil, translate("无法创建临时校验文件")
+	end
+	fs.chmod(tmp, 384)
+	local rc = sys.call(binary .. " verify -c " .. tmp .. " >" .. log .. " 2>&1")
+	local output = fs.readfile(log) or ""
+	fs.unlink(tmp)
+	fs.unlink(log)
+	if rc ~= 0 then
+		return nil, output ~= "" and output or translate("TOML 校验失败")
+	end
+	return true
+end
+
+local function make_backup(filename, old)
+	if not old then
+		return true
+	end
+	if not fs.mkdir(BACKUP_DIR) and not fs.access(BACKUP_DIR) then
+		return nil, translate("无法创建备份目录")
+	end
+	local stamp = os.date("%Y%m%d-%H%M%S")
+	local backup = BACKUP_DIR .. "/" .. filename .. "." .. stamp .. ".bak"
+	local suffix = 0
+	while fs.access(backup) do
+		suffix = suffix + 1
+		backup = BACKUP_DIR .. "/" .. filename .. "." .. stamp .. "-" .. suffix .. ".bak"
+	end
+	if not fs.writefile(backup, old) then
+		return nil, translate("创建配置备份失败")
+	end
+	fs.chmod(backup, 384)
+	return true
+end
+
+local function atomic_write(filename, value)
+	local path = CONFIG_DIR .. "/" .. filename
+	local tmp = path .. ".tmp"
+	if not fs.writefile(tmp, value) then
+		return nil, translate("写入临时配置文件失败")
+	end
+	fs.chmod(tmp, 384)
+	if not fs.rename(tmp, path) then
+		fs.unlink(tmp)
+		return nil, translate("替换配置文件失败")
+	end
+	return true
+end
+
+local function restart_if_enabled(role)
+	local option = role == "client" and "client_enable" or "server_enable"
+	if uci:get("lolia-frp", "main", option) == "1" then
+		sys.call("/etc/init.d/lolia-frp restart >/dev/null 2>&1")
+	end
+end
+
+local function save_config(role, value)
+	local filename = role == "client" and "frpc.toml" or "frps.toml"
+	local valid, err = validate_toml(role, value)
+	if not valid then
+		return nil, err
+	end
+	local old = fs.readfile(CONFIG_DIR .. "/" .. filename)
+	local ok, backup_err = make_backup(filename, old)
+	if not ok then
+		return nil, backup_err
+	end
+	local written, write_err = atomic_write(filename, value)
+	if not written then
+		return nil, write_err
+	end
+	restart_if_enabled(role)
+	return true
+end
+
+local function toml_option(title, filename, role, description)
 	local section = m:section(SimpleSection)
 	local v = section:option(TextValue, "toml_" .. filename, title)
 	v.rows = 24
 	v.wrap = "off"
-	v.description = description
+	v.description = description .. " " .. translate("保存前使用当前所选二进制的 verify 命令校验；校验失败不会覆盖原配置。")
 	v.rmempty = false
 	v.cfgvalue = function()
-		return fs.readfile("/etc/lolia-frp/" .. filename) or ""
+		return fs.readfile(CONFIG_DIR .. "/" .. filename) or ""
 	end
 	v.write = function(self, section_id, value)
-		local dir = "/etc/lolia-frp"
-		if not fs.mkdir(dir) then
-			-- Existing directory is also a successful state.
-		end
-		fs.mkdir(dir .. "/backups")
-		local path = dir .. "/" .. filename
-		local old = fs.readfile(path)
-		if old then
-			local stamp = os.date("%Y%m%d-%H%M%S")
-			local backup = dir .. "/backups/" .. filename .. "." .. stamp .. ".bak"
-			local suffix = 0
-			while fs.access(backup) do
-				suffix = suffix + 1
-				backup = dir .. "/backups/" .. filename .. "." .. stamp .. "-" .. suffix .. ".bak"
-			end
-			if not fs.writefile(backup, old) then
-				error(translate("创建配置备份失败"))
-			end
-			fs.chmod(backup, 384)
-		end
-		local tmp = path .. ".tmp"
-		if not fs.writefile(tmp, value or "") then
-			error(translate("写入临时配置文件失败"))
-		end
-		fs.chmod(tmp, 384)
-		if not fs.rename(tmp, path) then
-			fs.unlink(tmp)
-			error(translate("替换配置文件失败"))
-		end
-		local enabled = sys.call("uci -q get lolia-frp.main." ..
-			(filename == "frpc.toml" and "client_enable" or "server_enable") .. " | grep -qx 1") == 0
-		if enabled then
-			sys.call("/etc/init.d/lolia-frp restart >/dev/null 2>&1")
+		local ok, err = save_config(role, value or "")
+		if not ok then
+			error(err)
 		end
 	end
 	v.remove = function() end
 	return v
 end
 
-toml_option(translate("客户端 TOML"), "frpc.toml",
+toml_option(translate("客户端 TOML"), "frpc.toml", "client",
 	translate("独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"))
-toml_option(translate("服务端 TOML"), "frps.toml",
+toml_option(translate("服务端 TOML"), "frps.toml", "server",
 	translate("独立保存。保存前自动备份旧文件；启用服务端时保存后自动重启服务。"))
+
+-- Uploads are confined to STAGE_DIR and imported only after validation.
+fs.mkdir("/etc/luci-uploads")
+fs.mkdir(STAGE_DIR)
+local import_target = s:option(ListValue, "import_target", translate("导入目标"))
+import_target:value("client", translate("客户端 frpc.toml"))
+import_target:value("server", translate("服务端 frps.toml"))
+import_target.rmempty = false
+import_target.default = "client"
+
+local import_file = s:option(FileUpload, "import_file", translate("选择要导入的 TOML 文件"))
+import_file.root_directory = STAGE_DIR
+import_file.enable_upload = true
+import_file.enable_remove = false
+import_file.enable_download = false
+import_file.rmempty = true
+
+local import_button = s:option(Button, "_import", translate("导入配置"))
+import_button.inputtitle = translate("校验并导入")
+import_button.inputstyle = "apply"
+import_button.write = function()
+	local target = http.formvalue("cbid.lolia-frp.main.import_target")
+	local source = http.formvalue("cbid.lolia-frp.main.import_file")
+	if target ~= "client" and target ~= "server" then
+		error(translate("导入目标无效"))
+	end
+	if type(source) ~= "string" or not source:match("^" .. STAGE_DIR:gsub("/", "%%/") .. "/[%w%._%-]+%.toml$") then
+		error(translate("请先上传并选择一个 TOML 文件"))
+	end
+	local stat = fs.stat(source)
+	if not stat or stat.size > MAX_CONFIG_SIZE then
+		error(translate("导入文件不存在或超过 1 MiB 限制"))
+	end
+	local value = fs.readfile(source)
+	local ok, err = save_config(target, value or "")
+	if not ok then
+		error(translate("导入失败") .. "：" .. tostring(err))
+	end
+end
+
+local exports = m:section(SimpleSection, translate("导出配置"))
+local function export_option(name, filename, title)
+	local v = exports:option(FileUpload, name, title)
+	v.root_directory = STAGE_DIR
+	v.browser = true
+	v.enable_upload = false
+	v.enable_remove = false
+	v.enable_download = true
+	v.cfgvalue = function()
+		local value = fs.readfile(CONFIG_DIR .. "/" .. filename) or ""
+		local path = STAGE_DIR .. "/" .. name .. ".toml"
+		if value ~= "" then
+			fs.writefile(path, value)
+			fs.chmod(path, 384)
+			return path
+		end
+		fs.unlink(path)
+		return nil
+	end
+	v.write = function() end
+	return v
+end
+export_option("export-frpc", "frpc.toml", translate("下载客户端配置"))
+export_option("export-frps", "frps.toml", translate("下载服务端配置"))
 
 local downloads = m:section(SimpleSection, translate("程序下载与安装指引"))
 local links = downloads:option(DummyValue, "_download_links", translate("官方项目链接"))
@@ -119,15 +258,14 @@ detect.cfgvalue = function()
 	return table.concat(out)
 end
 
-local backup = m:section(SimpleSection, translate("配置备份"))
+local backup = m:section(SimpleSection, translate("配置备份与恢复"))
 local listing = backup:option(DummyValue, "_backups", translate("备份文件列表"))
 listing.rawhtml = true
 listing.cfgvalue = function()
-	local dir = "/etc/lolia-frp/backups"
 	local items = {}
-	if fs.access(dir) then
-		for name in fs.dir(dir) do
-			if name:match("%.bak$") then
+	if fs.access(BACKUP_DIR) then
+		for name in fs.dir(BACKUP_DIR) do
+			if name:match("^(frpc%.toml|frps%.toml)%.%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d") and name:match("%.bak$") then
 				items[#items + 1] = name
 			end
 		end
@@ -141,6 +279,45 @@ listing.cfgvalue = function()
 		return translate("暂无备份文件")
 	end
 	return table.concat(out)
+end
+
+if fs.access(BACKUP_DIR) then
+	local items = {}
+	for name in fs.dir(BACKUP_DIR) do
+		if (name:match("^frpc%.toml%.") or name:match("^frps%.toml%.")) and name:match("%.bak$") then
+			items[#items + 1] = name
+		end
+	end
+	table.sort(items)
+	for i = #items, math.max(1, #items - 19), -1 do
+		local name = items[i]
+		local role = name:match("^frpc%.toml%.") and "client" or "server"
+		local filename = role == "client" and "frpc.toml" or "frps.toml"
+		local restore = backup:option(Button, "_restore_" .. tostring(i), translate("恢复") .. " " .. name)
+		restore.inputtitle = translate("恢复此备份")
+		restore.inputstyle = "reset"
+		restore.write = function()
+			local source = BACKUP_DIR .. "/" .. name
+			local value = fs.readfile(source)
+			if not value then
+				error(translate("备份文件读取失败"))
+			end
+			local valid, err = validate_toml(role, value)
+			if not valid then
+				error(translate("备份校验失败") .. "：" .. tostring(err))
+			end
+			local old = fs.readfile(CONFIG_DIR .. "/" .. filename)
+			local ok, backup_err = make_backup(filename, old)
+			if not ok then
+				error(backup_err)
+			end
+			local written, write_err = atomic_write(filename, value)
+			if not written then
+				error(write_err)
+			end
+			restart_if_enabled(role)
+		end
+	end
 end
 
 return m
