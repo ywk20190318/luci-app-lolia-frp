@@ -39,6 +39,6 @@
 
 ## 构建
 
-GitHub Actions 分别使用 OpenWrt 24.10.7 SDK 构建 IPK，以及 OpenWrt 25.12.0 SDK 构建 APK；每种格式使用 aarch64_generic 和 x86_64 SDK 验证架构无关元数据。安装包不包含 FRP 二进制。
+GitHub Actions 分别使用 OpenWrt 24.10.7 x86_64 SDK 构建 IPK，以及 OpenWrt 25.12.0 x86_64 SDK 构建 APK；包声明 `Architecture: all`，不包含架构相关二进制。CI 同时检查 Lua、JSON 与 Shell 语法。安装包不包含 FRP 二进制。
 
 构建完成后从仓库 Actions 对应运行的 Artifacts 下载。手动触发：Actions → Build LuCI IPK and APK。
