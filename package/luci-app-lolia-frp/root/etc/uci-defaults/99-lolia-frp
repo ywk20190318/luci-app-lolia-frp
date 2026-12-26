@@ -7,6 +7,12 @@ chmod 700 /etc/luci-uploads/lolia-frp
 chmod 700 /etc/lolia-frp/backups
 chmod 600 /etc/lolia-frp/frpc.toml /etc/lolia-frp/frps.toml
 
+# Default to Lolia-FRP for new installations; preserve an explicit selection.
+if [ -z "$(uci -q get lolia-frp.main.engine)" ]; then
+	uci set lolia-frp.main.engine='lolia'
+	uci commit lolia-frp
+fi
+
 # Default to Simplified Chinese only if no explicit LuCI language is configured.
 current_lang="$(uci -q get luci.main.lang 2>/dev/null)"
 if [ -z "$current_lang" ] || [ "$current_lang" = "auto" ]; then
