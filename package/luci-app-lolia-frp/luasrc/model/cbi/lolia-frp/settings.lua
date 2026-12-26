@@ -200,7 +200,10 @@ local function save_config(role, value)
 end
 
 local function toml_option(title, filename, role, description)
-	local section = m:section(SimpleSection)
+	-- Keep the text field and its action button in the real UCI NamedSection.
+	-- SimpleSection has no stable UCI section id for Button parsing on all LuCI
+	-- releases, which can leave CBI's local section value nil.
+	local section = s
 	local option_name = role == "client" and "client_config_text" or "server_config_text"
 	local v = section:option(TextValue, option_name, title .. "（可直接粘贴完整 TOML 文本）")
 	v.rows = 28
@@ -217,7 +220,7 @@ local function toml_option(title, filename, role, description)
 	save.inputtitle = translate("保存配置")
 	save.inputstyle = "apply"
 	save.write = function()
-		local value = http.formvalue("cbid.lolia-frp._." .. option_name)
+		local value = http.formvalue("cbid.lolia-frp.main." .. option_name)
 		if type(value) ~= "string" then
 			error(translate("没有收到配置文本，请重新编辑后保存"))
 		end
