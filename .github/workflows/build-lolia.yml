@@ -11,8 +11,6 @@ on:
   schedule:
     - cron: "23 3 * * 1"
   push:
-    paths:
-      - ".github/workflows/build-lolia.yml"
 
 permissions:
   contents: read
@@ -89,7 +87,7 @@ jobs:
           install -m 0644 LICENSE "$out/LICENSE"
           printf '%s\n' "${{ steps.upstream.outputs.ref }}" > "$out/UPSTREAM_REF"
           sha256sum "$out/lolia-frpc" "$out/lolia-frps" > "$out/SHA256SUMS"
-          tar -C dist -czf "lolia-frp-linux-${{ matrix.variant }}.tar.gz" "${GOARCH}${GOARM:+v${GOARM}}"
+          tar -czf "lolia-frp-linux-${{ matrix.variant }}.tar.gz" -C dist "${GOARCH}${GOARM:+v${GOARM}}"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
