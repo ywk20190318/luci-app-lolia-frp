@@ -98,12 +98,6 @@ msgstr "実行ファイル"
 msgid "已安装"
 msgstr "インストール済み"
 
-msgid "客户端 TOML"
-msgstr "クライアント TOML"
-
-msgid "服务端 TOML"
-msgstr "サーバー TOML"
-
 msgid "独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"
 msgstr "個別に保存します。保存前に旧ファイルをバックアップし、クライアント有効時は保存後に再起動します。"
 
