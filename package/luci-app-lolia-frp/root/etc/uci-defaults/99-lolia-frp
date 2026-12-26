@@ -4,6 +4,13 @@ mkdir -p /etc/lolia-frp/backups
 [ -f /etc/lolia-frp/frpc.toml ] || : > /etc/lolia-frp/frpc.toml
 [ -f /etc/lolia-frp/frps.toml ] || : > /etc/lolia-frp/frps.toml
 
+# Set Simplified Chinese only when LuCI has no explicit language preference.
+current_lang="$(uci -q get luci.main.lang 2>/dev/null)"
+if [ -z "$current_lang" ] || [ "$current_lang" = "auto" ]; then
+	uci set luci.main.lang='zh_cn'
+	uci commit luci
+fi
+
 touch /etc/sysupgrade.conf
 grep -qxF '/etc/lolia-frp/' /etc/sysupgrade.conf || echo '/etc/lolia-frp/' >> /etc/sysupgrade.conf
 grep -qxF '/etc/config/lolia-frp' /etc/sysupgrade.conf || echo '/etc/config/lolia-frp' >> /etc/sysupgrade.conf
