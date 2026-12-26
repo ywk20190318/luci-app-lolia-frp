@@ -6,7 +6,9 @@
 
 - 一个 LuCI 界面统一管理上游 FRP 与 Lolia-FRP。
 - 客户端、服务端独立启停，独立 TOML 配置。
-- 保存 TOML 时自动备份旧配置；启用中的对应服务会自动重启。
+- 保存和导入 TOML 前调用当前所选 FRP/Lolia-FRP 二进制的 `verify -c` 校验；校验失败不覆盖现有配置。
+- 保存、导入和恢复前自动备份旧配置；可从 LuCI 页面恢复最近备份。
+- 支持客户端/服务端 TOML 分别导入与导出，上传文件限制为 1 MiB，并使用独立暂存目录。启用中的对应服务在配置变更后自动重启。
 - 显示程序文件检测、客户端/服务端进程状态及最近系统日志。
 - 显示上游 FRP 与 Lolia-FRP 的官方仓库、网站、文档和 Release 下载入口。
 - 配置与备份目录加入 sysupgrade 保留清单。
@@ -31,6 +33,9 @@
 - 客户端 TOML：`/etc/lolia-frp/frpc.toml`
 - 服务端 TOML：`/etc/lolia-frp/frps.toml`
 - 自动备份：`/etc/lolia-frp/backups/`
+- 导入暂存：`/etc/luci-uploads/lolia-frp/`
+
+配置校验依赖所选二进制提供 `verify -c` 子命令；请使用支持该命令的 FRP/Lolia-FRP 版本。导入的配置会先校验，再原子替换正式配置。
 
 ## 构建
 
