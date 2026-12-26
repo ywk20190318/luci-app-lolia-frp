@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 LUCI_TITLE:=LuCI manager for FRP and Lolia-FRP
-LUCI_DEPENDS:=+luci-base +luci-compat +uci
+LUCI_DEPENDS:=+luci-base +luci-compat +uci +rpcd-mod-file
 LUCI_PKGARCH:=all
 LUCI_DESCRIPTION:=Architecture-independent LuCI manager for upstream FRP and Lolia-FRP. Binaries are provided separately.
 
