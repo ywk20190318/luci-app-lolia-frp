@@ -100,7 +100,11 @@ end
 
 local function restart_if_enabled(role)
 	local option = role == "client" and "client_enable" or "server_enable"
-	if uci:get("lolia-frp", "main", option) == "1" then
+	local enabled = http.formvalue("cbid.lolia-frp.main." .. option)
+	if enabled == nil then
+		enabled = uci:get("lolia-frp", "main", option)
+	end
+	if enabled == "1" then
 		sys.call("/etc/init.d/lolia-frp restart >/dev/null 2>&1")
 	end
 end
