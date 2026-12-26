@@ -43,6 +43,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Validate Lua, JSON and shell syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+          find package/luci-app-lolia-frp/luasrc -type f -name '*.lua' -print0 | xargs -0 -r -n1 luac5.1 -p
+          python3 -m json.tool package/luci-app-lolia-frp/root/usr/share/rpcd/acl.d/luci-app-lolia-frp.json >/dev/null
+          sh -n package/luci-app-lolia-frp/root/etc/uci-defaults/99-lolia-frp
+          sh -n package/luci-app-lolia-frp/root/etc/init.d/lolia-frp
+
       - name: Build with official OpenWrt SDK
         uses: openwrt/gh-action-sdk@v8
         env:
