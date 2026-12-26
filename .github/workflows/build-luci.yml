@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: luci-packages-${{ github.ref }}
@@ -105,3 +105,39 @@ jobs:
             logs/**
           if-no-files-found: error
           retention-days: 30
+
+
+  publish-release:
+    name: Publish packages to GitHub Releases
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: luci-app-lolia-frp-openwrt-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          find release-assets -type f -maxdepth 4 -print
+          mapfile -t packages < <(find release-assets -type f \\( -name 'luci-app-lolia-frp_*.ipk' -o -name 'luci-app-lolia-frp-*.apk' \\))
+          if [[ "${#packages[@]}" -lt 2 ]]; then
+            echo "Expected both IPK and APK packages; found ${#packages[@]}"
+            exit 1
+          fi
+
+      - name: Publish versioned GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: LuCI packages build ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            release-assets/**/*.ipk
+            release-assets/**/*.apk
