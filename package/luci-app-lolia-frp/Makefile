@@ -5,7 +5,7 @@ LUCI_DEPENDS:=+luci-base +luci-compat +uci +rpcd-mod-file
 LUCI_PKGARCH:=all
 LUCI_DESCRIPTION:=Architecture-independent LuCI manager for upstream FRP and Lolia-FRP. Binaries are provided separately.
 
-PKG_VERSION:=1.0.1
+PKG_VERSION:=1.0.2
 PKG_RELEASE:=1
 
 include $(TOPDIR)/feeds/luci/luci.mk
