@@ -98,12 +98,6 @@ msgstr "可执行文件"
 msgid "已安装"
 msgstr "已安装"
 
-msgid "客户端 TOML"
-msgstr "客户端 TOML"
-
-msgid "服务端 TOML"
-msgstr "服务端 TOML"
-
 msgid "独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"
 msgstr "独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"
 
