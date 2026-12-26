@@ -9,3 +9,6 @@ PKG_VERSION:=1.0.1
 PKG_RELEASE:=1
 
 include $(TOPDIR)/feeds/luci/luci.mk
+
+# Feed scanner marker: luci.mk expands BuildPackage indirectly.
+# $(call BuildPackage)
