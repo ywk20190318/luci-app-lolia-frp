@@ -51,8 +51,34 @@ start_instance() {
 	procd_close_instance
 }
 
+migrate_lolia_binaries() {
+	[ "$(get_engine)" = "lolia" ] || return 0
+	local role source destination version
+	for role in client server; do
+		if [ "$role" = "client" ]; then
+			source="/usr/bin/frpc"
+			destination="/usr/bin/lolia-frpc"
+		else
+			source="/usr/bin/frps"
+			destination="/usr/bin/lolia-frps"
+		fi
+		if [ ! -x "$destination" ] && [ -x "$source" ]; then
+			version="$("$source" --version 2>/dev/null || true)"
+			case "$version" in
+				*Lolia*|*lolia*)
+					if mv "$source" "$destination"; then
+						chmod 700 "$destination"
+						logger -t lolia-frp "已将旧版 Lolia-FRP 二进制迁移到 $destination"
+					fi
+					;;
+			esac
+		fi
+	done
+}
+
 start_service() {
 	mkdir -p "$CONFIG_DIR/backups"
+	migrate_lolia_binaries
 	start_instance client
 	start_instance server
 }
