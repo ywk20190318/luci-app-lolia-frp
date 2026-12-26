@@ -67,6 +67,7 @@ download() {
 detect_arch() {
 	case "$(uname -m)" in
 		x86_64|amd64) echo "amd64" ;;
+		i386|i486|i586|i686) echo "386" ;;
 		aarch64|arm64) echo "arm64" ;;
 		armv7*)
 			if [ "$ENGINE" = "frp" ]; then echo "arm_hf"; else echo "arm"; fi
@@ -77,6 +78,7 @@ detect_arch() {
 		mips64) echo "mips64" ;;
 		mips64el) echo "mips64le" ;;
 		loongarch64) echo "loong64" ;;
+		riscv64) echo "riscv64" ;;
 		*) fail "unsupported CPU architecture: $(uname -m)" ;;
 	esac
 }
