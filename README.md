@@ -41,4 +41,4 @@
 
 GitHub Actions 分别使用 OpenWrt 24.10.7 x86_64 SDK 构建 IPK，以及 OpenWrt 25.12.0 x86_64 SDK 构建 APK；包声明 `Architecture: all`，不包含架构相关二进制。CI 同时检查 Lua、JSON 与 Shell 语法。安装包不包含 FRP 二进制。
 
-构建完成后从仓库 Actions 对应运行的 Artifacts 下载。手动触发：Actions → Build LuCI IPK and APK。
+构建成功后 workflow 会自动创建 GitHub Pre-release，并上传 IPK 与 APK；正式下载请进入仓库 Releases。Actions Artifacts 作为临时构建产物保留 30 天。手动触发：Actions → Build LuCI IPK and APK。
