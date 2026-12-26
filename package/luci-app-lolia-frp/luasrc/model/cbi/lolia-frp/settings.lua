@@ -31,8 +31,15 @@ local function binary_for(role)
 end
 
 local function validate_toml(role, value)
-	if type(value) ~= "string" or value == "" then
-		return nil, translate("配置内容不能为空")
+	if value == nil then
+		value = ""
+	end
+	if type(value) ~= "string" then
+		return nil, translate("配置内容格式无效")
+	end
+	-- Empty files are allowed while preparing the other side's configuration.
+	if value == "" then
+		return true
 	end
 	if #value > MAX_CONFIG_SIZE then
 		return nil, translate("配置文件超过 1 MiB 限制")
