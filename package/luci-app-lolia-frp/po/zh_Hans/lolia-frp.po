@@ -41,3 +41,89 @@ msgstr "独立保存，不会由 UCI 自动生成或覆盖。"
 
 msgid "程序检测"
 msgstr "程序检测"
+msgid "运行状态"
+msgstr "运行状态"
+
+msgid "配置管理"
+msgstr "配置管理"
+
+msgid "FRP 运行状态"
+msgstr "FRP 运行状态"
+
+msgid "查看客户端、服务端运行情况，执行服务控制并查看系统日志。"
+msgstr "查看客户端和服务端进程状态，执行服务控制并查看系统日志。"
+
+msgid "运行中"
+msgstr "运行中"
+
+msgid "未运行"
+msgstr "未运行"
+
+msgid "未安装"
+msgstr "未安装"
+
+msgid "客户端"
+msgstr "客户端"
+
+msgid "服务端"
+msgstr "服务端"
+
+msgid "服务控制"
+msgstr "服务控制"
+
+msgid "启动"
+msgstr "启动"
+
+msgid "停止"
+msgstr "停止"
+
+msgid "重启"
+msgstr "重启"
+
+msgid "最近日志"
+msgstr "最近日志"
+
+msgid "系统日志（最近 100 行）"
+msgstr "系统日志（最近 100 行）"
+
+msgid "暂无相关日志"
+msgstr "暂无相关日志"
+
+msgid "程序文件检测"
+msgstr "程序文件检测"
+
+msgid "可执行文件"
+msgstr "可执行文件"
+
+msgid "已安装"
+msgstr "已安装"
+
+msgid "客户端 TOML"
+msgstr "客户端 TOML"
+
+msgid "服务端 TOML"
+msgstr "服务端 TOML"
+
+msgid "独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"
+msgstr "独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"
+
+msgid "独立保存。保存前自动备份旧文件；启用服务端时保存后自动重启服务。"
+msgstr "独立保存。保存前自动备份旧文件；启用服务端时保存后自动重启服务。"
+
+msgid "配置备份"
+msgstr "配置备份"
+
+msgid "备份文件列表"
+msgstr "备份文件列表"
+
+msgid "暂无备份文件"
+msgstr "暂无备份文件"
+
+msgid "创建配置备份失败"
+msgstr "创建配置备份失败"
+
+msgid "写入临时配置文件失败"
+msgstr "写入临时配置文件失败"
+
+msgid "替换配置文件失败"
+msgstr "替换配置文件失败"
