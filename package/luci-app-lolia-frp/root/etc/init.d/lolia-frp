@@ -44,7 +44,7 @@ start_instance() {
 		logger -t lolia-frp "配置文件不存在或为空：$config"
 		return 1
 	fi
-	if [ ! -x "$RUNNER" ]; then
+	if [ ! -f "$RUNNER" ]; then
 		logger -t lolia-frp "日志启动器不存在：$RUNNER"
 		return 1
 	fi
