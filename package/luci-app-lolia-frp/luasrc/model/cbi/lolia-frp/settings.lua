@@ -279,7 +279,7 @@ local function add_binary_import(role, title)
 			not source:match("^" .. STAGE_DIR:gsub("([^%w])", "%%%1") .. "/[%w%._%-]+$") then
 			error(translate("请先上传对应的客户端或服务端可执行文件"))
 		end
-		local command = "/usr/libexec/lolia-frp/binary-manager " ..
+		local command = "/bin/sh /usr/libexec/lolia-frp/binary-manager " ..
 			selected .. " install " .. role .. " " .. source
 		if sys.call(command) ~= 0 then
 			error(translate("二进制校验或安装失败；原有程序不会因校验失败而被替换"))
