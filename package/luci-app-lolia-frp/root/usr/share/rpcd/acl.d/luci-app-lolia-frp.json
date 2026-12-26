@@ -1,0 +1,24 @@
+{
+  "luci-app-lolia-frp": {
+    "description": "Manage FRP and Lolia-FRP configuration files",
+    "read": {
+      "cgi-io": [ "download" ],
+      "ubus": {
+        "file": [ "list", "read" ]
+      },
+      "file": {
+        "/etc/luci-uploads/lolia-frp": [ "list" ],
+        "/etc/luci-uploads/lolia-frp/*": [ "list", "read" ]
+      }
+    },
+    "write": {
+      "cgi-io": [ "upload" ],
+      "ubus": {
+        "file": [ "remove" ]
+      },
+      "file": {
+        "/etc/luci-uploads/lolia-frp/*": [ "write" ]
+      }
+    }
+  }
+}
