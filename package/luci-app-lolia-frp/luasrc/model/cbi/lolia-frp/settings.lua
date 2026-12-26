@@ -52,7 +52,7 @@ local function validate_toml(role, value)
 	if not fs.writefile(tmp, value) then
 		return nil, translate("无法创建临时校验文件")
 	end
-	fs.chmod(tmp, 384)
+	fs.chmod(tmp, "0600")
 	local rc = sys.call(binary .. " verify -c " .. tmp .. " >" .. log .. " 2>&1")
 	local output = fs.readfile(log) or ""
 	fs.unlink(tmp)
@@ -80,7 +80,7 @@ local function make_backup(filename, old)
 	if not fs.writefile(backup, old) then
 		return nil, translate("创建配置备份失败")
 	end
-	fs.chmod(backup, 384)
+	fs.chmod(backup, "0600")
 	return true
 end
 
@@ -90,7 +90,7 @@ local function atomic_write(filename, value)
 	if not fs.writefile(tmp, value) then
 		return nil, translate("写入临时配置文件失败")
 	end
-	fs.chmod(tmp, 384)
+	fs.chmod(tmp, "0600")
 	if not fs.rename(tmp, path) then
 		fs.unlink(tmp)
 		return nil, translate("替换配置文件失败")
@@ -208,7 +208,7 @@ local function export_option(name, filename, title)
 		local path = STAGE_DIR .. "/" .. name .. ".toml"
 		if value ~= "" then
 			fs.writefile(path, value)
-			fs.chmod(path, 384)
+			fs.chmod(path, "0600")
 			return path
 		end
 		fs.unlink(path)
