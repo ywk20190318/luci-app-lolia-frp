@@ -150,8 +150,8 @@ jobs:
       - name: Publish stable GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.2-r3
-          name: LuCI app Lolia-FRP v1.0.2-r3
+          tag_name: v1.0.2-r4
+          name: LuCI app Lolia-FRP v1.0.2-r4
           prerelease: false
           generate_release_notes: true
           files: |
