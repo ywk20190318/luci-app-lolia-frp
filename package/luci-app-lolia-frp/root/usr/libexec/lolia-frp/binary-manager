@@ -9,6 +9,7 @@ SOURCE="\${4:-}"
 BIN_DIR="/usr/bin"
 STAGE="/tmp/lolia-frp-binary.$$"
 LOCK="/var/lock/lolia-frp-binary-manager.lock"
+LOCKED=0
 
 fail() {
 	echo "lolia-frp-binary-manager: $*" >&2
@@ -17,9 +18,12 @@ fail() {
 
 cleanup() {
 	rm -rf "$STAGE"
-	rmdir "$LOCK" 2>/dev/null || true
+	if [ "$LOCKED" = "1" ]; then
+		rmdir "$LOCK" 2>/dev/null || true
+	fi
 }
-trap cleanup EXIT HUP INT TERM
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
 
 case "$ENGINE" in
 	frp|lolia) ;;
@@ -28,6 +32,7 @@ esac
 
 mkdir -p "$STAGE"
 mkdir "$LOCK" 2>/dev/null || fail "another binary operation is running"
+LOCKED=1
 
 binary_path() {
 	case "$ENGINE:$1" in
