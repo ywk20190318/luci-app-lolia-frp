@@ -60,6 +60,27 @@ service_button("start_service", translate("启动"), "start", "apply")
 service_button("restart_service", translate("重启 / 应用配置"), "restart", "apply")
 service_button("stop_service", translate("停止"), "stop", "reset")
 
+local binary_controls = m:section(SimpleSection, translate("二进制程序管理"))
+local sync = binary_controls:option(Button, "sync_binaries", translate("同步所选版本的客户端和服务端"))
+sync.inputtitle = translate("自动同步上游最新版本")
+sync.inputstyle = "apply"
+sync.write = function()
+	local selected = http.formvalue("cbid.lolia-frp.main.engine") or
+		uci:get("lolia-frp", "main", "engine") or "lolia"
+	if selected ~= "frp" and selected ~= "lolia" then
+		error(translate("程序版本无效"))
+	end
+	local rc = sys.call("/usr/libexec/lolia-frp/binary-manager " .. selected .. " sync all")
+	if rc ~= 0 then
+		error(translate("自动同步失败，请检查设备架构、网络连接和上游 Release 资源"))
+	end
+end
+local sync_hint = binary_controls:option(DummyValue, "_sync_hint")
+sync_hint.rawhtml = true
+sync_hint.cfgvalue = function()
+	return translate("自动同步会识别设备 CPU 架构，从所选官方 Release 下载客户端和服务端压缩包，校验 SHA256、测试可执行性，再安装到对应路径。")
+end
+
 local s = m:section(NamedSection, "main", "main", translate("运行设置"))
 s.addremove = false
 
@@ -77,7 +98,7 @@ local function binary_for(role)
 	local selected = http.formvalue("cbid.lolia-frp.main.engine") or
 	uci:get("lolia-frp", "main", "engine") or "lolia"
 	if selected == "lolia" then
-		return role == "client" and "/usr/bin/frpc" or "/usr/bin/frps"
+		return role == "client" and "/usr/bin/lolia-frpc" or "/usr/bin/lolia-frps"
 	end
 	return role == "client" and "/usr/bin/frpc" or "/usr/bin/frps"
 end
@@ -231,6 +252,41 @@ import_file.enable_download = false
 import_file.rmempty = true
 import_file.write = function() end
 
+local function add_binary_import(role, title)
+	local field_name = role == "client" and "client_binary_upload" or "server_binary_upload"
+	local upload = s:option(FileUpload, field_name, title)
+	upload.root_directory = STAGE_DIR
+	upload.enable_upload = true
+	upload.enable_remove = false
+	upload.enable_download = false
+	upload.rmempty = true
+	upload.write = function() end
+
+	local button = s:option(Button, "install_" .. role .. "_binary", translate("安装上传的二进制"))
+	button.inputtitle = translate("校验并安装")
+	button.inputstyle = "apply"
+	button.write = function()
+		local selected = http.formvalue("cbid.lolia-frp.main.engine") or
+			uci:get("lolia-frp", "main", "engine") or "lolia"
+		if selected ~= "frp" and selected ~= "lolia" then
+			error(translate("程序版本无效"))
+		end
+		local source = http.formvalue("cbid.lolia-frp.main." .. field_name)
+		if type(source) ~= "string" or
+			not source:match("^" .. STAGE_DIR:gsub("([^%w])", "%%%1") .. "/[%w%._%-]+$") then
+			error(translate("请先上传对应的客户端或服务端可执行文件"))
+		end
+		local command = "/usr/libexec/lolia-frp/binary-manager " ..
+			selected .. " install " .. role .. " " .. source
+		if sys.call(command) ~= 0 then
+			error(translate("二进制校验或安装失败；原有程序不会因校验失败而被替换"))
+		end
+	end
+end
+
+add_binary_import("client", translate("手动上传客户端二进制"))
+add_binary_import("server", translate("手动上传服务端二进制"))
+
 local import_button = s:option(Button, "_import", translate("导入配置"))
 import_button.inputtitle = translate("校验并导入")
 import_button.inputstyle = "apply"
@@ -314,7 +370,7 @@ local info = m:section(SimpleSection, translate("程序文件检测"))
 local detect = info:option(DummyValue, "_binaries", translate("可执行文件"))
 detect.rawhtml = true
 detect.cfgvalue = function()
-	local paths = { "/usr/bin/frpc", "/usr/bin/frps", "/usr/bin/frpc", "/usr/bin/frps" }
+	local paths = { "/usr/bin/frpc", "/usr/bin/frps", "/usr/bin/lolia-frpc", "/usr/bin/lolia-frps" }
 	local out = {}
 	for _, path in ipairs(paths) do
 		local exists = fs.access(path, "x")
