@@ -41,3 +41,89 @@ msgstr "個別に保存され、UCI によって自動生成または上書き�
 
 msgid "程序检测"
 msgstr "実行ファイルの確認"
+msgid "运行状态"
+msgstr "実行状態"
+
+msgid "配置管理"
+msgstr "設定管理"
+
+msgid "FRP 运行状态"
+msgstr "FRP 実行状態"
+
+msgid "查看客户端、服务端运行情况，执行服务控制并查看系统日志。"
+msgstr "クライアントとサーバーのプロセス状態を確認し、サービス操作とシステムログの表示を行います。"
+
+msgid "运行中"
+msgstr "実行中"
+
+msgid "未运行"
+msgstr "停止中"
+
+msgid "未安装"
+msgstr "未インストール"
+
+msgid "客户端"
+msgstr "クライアント"
+
+msgid "服务端"
+msgstr "サーバー"
+
+msgid "服务控制"
+msgstr "サービス操作"
+
+msgid "启动"
+msgstr "起動"
+
+msgid "停止"
+msgstr "停止"
+
+msgid "重启"
+msgstr "再起動"
+
+msgid "最近日志"
+msgstr "最近のログ"
+
+msgid "系统日志（最近 100 行）"
+msgstr "システムログ（最新 100 行）"
+
+msgid "暂无相关日志"
+msgstr "関連ログはありません"
+
+msgid "程序文件检测"
+msgstr "実行ファイルの確認"
+
+msgid "可执行文件"
+msgstr "実行ファイル"
+
+msgid "已安装"
+msgstr "インストール済み"
+
+msgid "客户端 TOML"
+msgstr "クライアント TOML"
+
+msgid "服务端 TOML"
+msgstr "サーバー TOML"
+
+msgid "独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"
+msgstr "個別に保存します。保存前に旧ファイルをバックアップし、クライアント有効時は保存後に再起動します。"
+
+msgid "独立保存。保存前自动备份旧文件；启用服务端时保存后自动重启服务。"
+msgstr "個別に保存します。保存前に旧ファイルをバックアップし、サーバー有効時は保存後に再起動します。"
+
+msgid "配置备份"
+msgstr "設定バックアップ"
+
+msgid "备份文件列表"
+msgstr "バックアップファイル"
+
+msgid "暂无备份文件"
+msgstr "バックアップファイルはありません"
+
+msgid "创建配置备份失败"
+msgstr "設定バックアップの作成に失敗しました"
+
+msgid "写入临时配置文件失败"
+msgstr "一時設定ファイルの書き込みに失敗しました"
+
+msgid "替换配置文件失败"
+msgstr "設定ファイルの置き換えに失敗しました"
