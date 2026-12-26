@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Language: ja\\n"
+
+msgid "FRP 管理"
+msgstr "FRP 管理"
+
+msgid "FRP / Lolia-FRP"
+msgstr "FRP / Lolia-FRP"
+
+msgid "总览与配置"
+msgstr "概要と設定"
+
+msgid "统一管理原版 FRP 与 Lolia-FRP。两套程序独立选择，客户端和服务端 TOML 分别保存。"
+msgstr "標準版 FRP と Lolia-FRP を一元管理します。実装を選択し、クライアントとサーバーの TOML 設定を個別に管理できます。"
+
+msgid "运行设置"
+msgstr "実行設定"
+
+msgid "程序版本"
+msgstr "使用する実装"
+
+msgid "原版 FRP"
+msgstr "標準版 FRP"
+
+msgid "启用客户端"
+msgstr "クライアントを有効化"
+
+msgid "启用服务端"
+msgstr "サーバーを有効化"
+
+msgid "客户端 TOML"
+msgstr "クライアント TOML"
+
+msgid "服务端 TOML"
+msgstr "サーバー TOML"
+
+msgid "独立保存，不会由 UCI 自动生成或覆盖。"
+msgstr "個別に保存され、UCI によって自動生成または上書きされません。"
+
+msgid "程序检测"
+msgstr "実行ファイルの確認"
