@@ -136,16 +136,17 @@ case "$MODE" in
 		version="${tag#v}"
 		if [ "$ENGINE" = "frp" ]; then
 			asset="frp_${version}_linux_${arch}.tar.gz"
-		else
-			asset="LoliaFrp_linux_${arch}.tar.gz"
-		fi
-		base="https://github.com/$repository/releases/download/$tag"
-		download "$base/$asset" "$STAGE/$asset"
-		if [ "$ENGINE" = "frp" ]; then
 			checksum_file="frp_sha256_checksums.txt"
 		else
+			asset="LoliaFrp_linux_${arch}.tar.gz"
 			checksum_file="sha256sum.txt"
 		fi
+		base="https://github.com/$repository/releases/download/$tag"
+		# Confirm the exact archive and checksum assets exist in this release.
+		assets="$(jsonfilter -i "$STAGE/release.json" -e '@.assets[*].name' 2>/dev/null || true)"
+		printf '%s\\n' "$assets" | grep -Fqx "$asset" || fail "上游 $tag 未提供当前架构的安装包：$asset"
+		printf '%s\\n' "$assets" | grep -Fqx "$checksum_file" || fail "上游 Release 缺少校验文件：$checksum_file"
+		download "$base/$asset" "$STAGE/$asset"
 		download "$base/$checksum_file" "$STAGE/$checksum_file"
 		expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name {print $1; exit}' "$STAGE/$checksum_file")"
 		[ -n "$expected" ] || fail "release checksum entry not found for $asset"
