@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language: zh_Hans\n"
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Language: zh_Hans\\n"
 
 msgid "FRP 管理"
 msgstr "FRP 管理"
@@ -11,3 +11,33 @@ msgstr "FRP / Lolia-FRP"
 
 msgid "总览与配置"
 msgstr "总览与配置"
+
+msgid "统一管理原版 FRP 与 Lolia-FRP。两套程序独立选择，客户端和服务端 TOML 分别保存。"
+msgstr "统一管理原版 FRP 与 Lolia-FRP。两套程序独立选择，客户端和服务端 TOML 分别保存。"
+
+msgid "运行设置"
+msgstr "运行设置"
+
+msgid "程序版本"
+msgstr "程序版本"
+
+msgid "原版 FRP"
+msgstr "原版 FRP"
+
+msgid "启用客户端"
+msgstr "启用客户端"
+
+msgid "启用服务端"
+msgstr "启用服务端"
+
+msgid "客户端 TOML"
+msgstr "客户端 TOML"
+
+msgid "服务端 TOML"
+msgstr "服务端 TOML"
+
+msgid "独立保存，不会由 UCI 自动生成或覆盖。"
+msgstr "独立保存，不会由 UCI 自动生成或覆盖。"
+
+msgid "程序检测"
+msgstr "程序检测"
