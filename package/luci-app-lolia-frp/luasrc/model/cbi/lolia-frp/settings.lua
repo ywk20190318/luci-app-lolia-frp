@@ -26,7 +26,8 @@ local server = s:option(Flag, "server_enable", translate("启用服务端"))
 server.rmempty = false
 
 local function binary_for(role)
-	local selected = uci:get("lolia-frp", "main", "engine") or "frp"
+	local selected = http.formvalue("cbid.lolia-frp.main.engine") or
+	uci:get("lolia-frp", "main", "engine") or "frp"
 	if selected == "lolia" then
 		return role == "client" and "/usr/bin/lolia-frpc" or "/usr/bin/lolia-frps"
 	end
@@ -156,6 +157,7 @@ import_target:value("client", translate("客户端 frpc.toml"))
 import_target:value("server", translate("服务端 frps.toml"))
 import_target.rmempty = false
 import_target.default = "client"
+import_target.write = function() end
 
 local import_file = s:option(FileUpload, "import_file", translate("选择要导入的 TOML 文件"))
 import_file.root_directory = STAGE_DIR
@@ -163,6 +165,7 @@ import_file.enable_upload = true
 import_file.enable_remove = false
 import_file.enable_download = false
 import_file.rmempty = true
+import_file.write = function() end
 
 local import_button = s:option(Button, "_import", translate("导入配置"))
 import_button.inputtitle = translate("校验并导入")
