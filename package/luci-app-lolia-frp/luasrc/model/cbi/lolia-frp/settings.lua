@@ -14,7 +14,7 @@ local m = Map("lolia-frp", translate("FRP / Lolia-FRP"),
 
 -- Runtime overview and service controls on the same page as configuration.
 local runtime = m:section(SimpleSection, translate("运行状态"))
-local selected_engine = uci:get("lolia-frp", "main", "engine") or "frp"
+local selected_engine = uci:get("lolia-frp", "main", "engine") or "lolia"
 local runtime_bins = selected_engine == "lolia" and
 	{ client = "/usr/bin/lolia-frpc", server = "/usr/bin/lolia-frps" } or
 	{ client = "/usr/bin/frpc", server = "/usr/bin/frps" }
@@ -66,7 +66,7 @@ s.addremove = false
 local engine = s:option(ListValue, "engine", translate("程序版本"))
 engine:value("frp", translate("原版 FRP"))
 engine:value("lolia", translate("Lolia-FRP"))
-engine.default = "frp"
+engine.default = "lolia"
 
 local client = s:option(Flag, "client_enable", translate("启用客户端"))
 client.rmempty = false
@@ -75,9 +75,9 @@ server.rmempty = false
 
 local function binary_for(role)
 	local selected = http.formvalue("cbid.lolia-frp.main.engine") or
-	uci:get("lolia-frp", "main", "engine") or "frp"
+	uci:get("lolia-frp", "main", "engine") or "lolia"
 	if selected == "lolia" then
-		return role == "client" and "/usr/bin/lolia-frpc" or "/usr/bin/lolia-frps"
+		return role == "client" and "/usr/bin/frpc" or "/usr/bin/frps"
 	end
 	return role == "client" and "/usr/bin/frpc" or "/usr/bin/frps"
 end
@@ -180,7 +180,8 @@ end
 
 local function toml_option(title, filename, role, description)
 	local section = m:section(SimpleSection)
-	local v = section:option(TextValue, "toml_" .. filename, title .. "（可直接粘贴完整 TOML 文本）")
+	local option_name = role == "client" and "client_config_text" or "server_config_text"
+	local v = section:option(TextValue, option_name, title .. "（可直接粘贴完整 TOML 文本）")
 	v.rows = 28
 	v.wrap = "off"
 	v.description = description .. " " .. translate("可直接在下方粘贴或编辑完整 TOML 文本后保存。若对应二进制已安装，保存前会调用 verify 校验；未安装时允许先保存，安装二进制后再启动。校验失败不会覆盖原配置。")
@@ -188,13 +189,22 @@ local function toml_option(title, filename, role, description)
 	v.cfgvalue = function()
 		return fs.readfile(CONFIG_DIR .. "/" .. filename) or ""
 	end
-	v.write = function(self, section_id, value)
-		local ok, err = save_config(role, value or "")
+	v.write = function() end
+	v.remove = function() end
+
+	local save = section:option(Button, "save_" .. role .. "_config", translate("保存配置"))
+	save.inputtitle = translate("保存配置")
+	save.inputstyle = "apply"
+	save.write = function()
+		local value = http.formvalue("cbid.lolia-frp._." .. option_name)
+		if type(value) ~= "string" then
+			error(translate("没有收到配置文本，请重新编辑后保存"))
+		end
+		local ok, err = save_config(role, value)
 		if not ok then
 			error(err)
 		end
 	end
-	v.remove = function() end
 	return v
 end
 
@@ -304,7 +314,7 @@ local info = m:section(SimpleSection, translate("程序文件检测"))
 local detect = info:option(DummyValue, "_binaries", translate("可执行文件"))
 detect.rawhtml = true
 detect.cfgvalue = function()
-	local paths = { "/usr/bin/frpc", "/usr/bin/frps", "/usr/bin/lolia-frpc", "/usr/bin/lolia-frps" }
+	local paths = { "/usr/bin/frpc", "/usr/bin/frps", "/usr/bin/frpc", "/usr/bin/frps" }
 	local out = {}
 	for _, path in ipairs(paths) do
 		local exists = fs.access(path, "x")
