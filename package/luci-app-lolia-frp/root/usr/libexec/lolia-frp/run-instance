@@ -1,0 +1,21 @@
+#!/bin/sh
+# Run one FRP instance and persist stdout/stderr in its dedicated log file.
+set -eu
+BINARY="${1:?binary path required}"
+CONFIG="${2:?config path required}"
+LOG_FILE="${3:?log path required}"
+
+[ -x "$BINARY" ] || {
+	echo "Executable not found: $BINARY" >&2
+	exit 1
+}
+[ -s "$CONFIG" ] || {
+	echo "Configuration file is missing or empty: $CONFIG" >&2
+	exit 1
+}
+
+mkdir -p "$(dirname "$LOG_FILE")"
+touch "$LOG_FILE"
+chmod 600 "$LOG_FILE"
+echo "===== $(date '+%Y-%m-%d %H:%M:%S') starting $BINARY =====" >> "$LOG_FILE"
+exec "$BINARY" -c "$CONFIG" >> "$LOG_FILE" 2>&1
