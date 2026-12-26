@@ -18,12 +18,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: luci-packages-\${{ github.ref }}
+  group: luci-packages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: OpenWrt \${{ matrix.version }} / \${{ matrix.format }}
+    name: OpenWrt ${{ matrix.version }} / ${{ matrix.format }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -55,8 +55,8 @@ jobs:
       - name: Build with official OpenWrt SDK
         uses: openwrt/gh-action-sdk@v8
         env:
-          ARCH: \${{ matrix.target }}-\${{ matrix.version }}
-          FEED_DIR: \${{ github.workspace }}
+          ARCH: ${{ matrix.target }}-${{ matrix.version }}
+          FEED_DIR: ${{ github.workspace }}
           FEEDNAME: lolia
           PACKAGES: luci-app-lolia-frp
           INDEX: 0
@@ -66,27 +66,27 @@ jobs:
       - name: Verify package format and architecture independence
         shell: bash
         env:
-          PACKAGE_FORMAT: \${{ matrix.format }}
+          PACKAGE_FORMAT: ${{ matrix.format }}
         run: |
           set -euo pipefail
 
-          if [[ "\${PACKAGE_FORMAT}" == "ipk" ]]; then
+          if [[ "${PACKAGE_FORMAT}" == "ipk" ]]; then
             mapfile -t packages < <(find bin/packages -type f -name "luci-app-lolia-frp_*.ipk")
           else
             mapfile -t packages < <(find bin/packages -type f -name "luci-app-lolia-frp-*.apk")
           fi
 
-          if [[ "\${#packages[@]}" -ne 1 ]]; then
-            echo "Expected exactly one luci-app-lolia-frp package, found \${#packages[@]}"
-            printf '%s\n' "\${packages[@]}"
+          if [[ "${#packages[@]}" -ne 1 ]]; then
+            echo "Expected exactly one luci-app-lolia-frp package, found ${#packages[@]}"
+            printf '%s\n' "${packages[@]}"
             exit 1
           fi
 
           grep -Eq '^LUCI_PKGARCH:=all$' package/luci-app-lolia-frp/Makefile
-          package="\${packages[0]}"
-          echo "Checking final installable package: \${package}"
+          package="${packages[0]}"
+          echo "Checking final installable package: ${package}"
 
-          if [[ "\${PACKAGE_FORMAT}" == "ipk" ]]; then
+          if [[ "${PACKAGE_FORMAT}" == "ipk" ]]; then
             control_dir="$(mktemp -d)"
             trap 'rm -rf "$control_dir"' EXIT
             tar -xzf "$package" -C "$control_dir"
@@ -108,7 +108,7 @@ jobs:
       - name: Upload final installable LuCI package
         uses: actions/upload-artifact@v4
         with:
-          name: luci-app-lolia-frp-openwrt-\${{ matrix.version }}-\${{ matrix.format }}
+          name: luci-app-lolia-frp-openwrt-${{ matrix.version }}-${{ matrix.format }}
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -132,19 +132,19 @@ jobs:
           set -euo pipefail
           mapfile -t ipk_packages < <(find release-assets -type f -name 'luci-app-lolia-frp_*.ipk')
           mapfile -t apk_packages < <(find release-assets -type f -name 'luci-app-lolia-frp-*.apk')
-          if [[ "\${#ipk_packages[@]}" -ne 1 || "\${#apk_packages[@]}" -ne 1 ]]; then
+          if [[ "${#ipk_packages[@]}" -ne 1 || "${#apk_packages[@]}" -ne 1 ]]; then
             echo "Release must contain exactly one final IPK and one final APK"
             find release-assets -type f -print
             exit 1
           fi
           mapfile -t all_files < <(find release-assets -type f)
-          if [[ "\${#all_files[@]}" -ne 2 ]]; then
+          if [[ "${#all_files[@]}" -ne 2 ]]; then
             echo "Release staging directory contains unexpected files"
-            printf '%s\n' "\${all_files[@]}"
+            printf '%s\n' "${all_files[@]}"
             exit 1
           fi
           echo "Final installable packages:"
-          printf '%s\n' "\${ipk_packages[@]}" "\${apk_packages[@]}"
+          printf '%s\n' "${ipk_packages[@]}" "${apk_packages[@]}"
 
       - name: Publish stable GitHub Release
         uses: softprops/action-gh-release@v2
