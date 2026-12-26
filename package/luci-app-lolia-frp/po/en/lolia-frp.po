@@ -163,3 +163,71 @@ msgstr "Lolia-FRP client (use this filename)"
 msgid "Lolia-FRP 服务端（请按此文件名放置）"
 msgstr "Lolia-FRP server (use this filename)"
 
+msgid "保存前使用当前所选二进制的 verify 命令校验；校验失败不会覆盖原配置。"
+msgstr "Validated with the selected binary's verify command before saving; invalid content will not replace the current configuration."
+
+msgid "配置内容不能为空"
+msgstr "Configuration cannot be empty"
+
+msgid "配置文件超过 1 MiB 限制"
+msgstr "Configuration exceeds the 1 MiB limit"
+
+msgid "未找到当前版本的可执行文件，无法调用其 verify 命令校验配置"
+msgstr "The selected executable was not found; its verify command cannot validate this configuration"
+
+msgid "无法创建临时校验文件"
+msgstr "Unable to create temporary validation file"
+
+msgid "TOML 校验失败"
+msgstr "TOML validation failed"
+
+msgid "无法创建备份目录"
+msgstr "Unable to create backup directory"
+
+msgid "导入目标"
+msgstr "Import target"
+
+msgid "选择要导入的 TOML 文件"
+msgstr "Select TOML file to import"
+
+msgid "导入配置"
+msgstr "Import configuration"
+
+msgid "校验并导入"
+msgstr "Validate and import"
+
+msgid "导入目标无效"
+msgstr "Invalid import target"
+
+msgid "请先上传并选择一个 TOML 文件"
+msgstr "Upload and select a TOML file first"
+
+msgid "导入文件不存在或超过 1 MiB 限制"
+msgstr "Import file does not exist or exceeds the 1 MiB limit"
+
+msgid "导入失败"
+msgstr "Import failed"
+
+msgid "导出配置"
+msgstr "Export configuration"
+
+msgid "下载客户端配置"
+msgstr "Download client configuration"
+
+msgid "下载服务端配置"
+msgstr "Download server configuration"
+
+msgid "配置备份与恢复"
+msgstr "Configuration backup and restore"
+
+msgid "恢复"
+msgstr "Restore"
+
+msgid "恢复此备份"
+msgstr "Restore this backup"
+
+msgid "备份文件读取失败"
+msgstr "Failed to read backup file"
+
+msgid "备份校验失败"
+msgstr "Backup validation failed"
