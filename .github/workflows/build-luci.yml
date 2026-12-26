@@ -51,6 +51,7 @@ jobs:
           python3 -m json.tool package/luci-app-lolia-frp/root/usr/share/rpcd/acl.d/luci-app-lolia-frp.json >/dev/null
           sh -n package/luci-app-lolia-frp/root/etc/uci-defaults/99-lolia-frp
           sh -n package/luci-app-lolia-frp/root/etc/init.d/lolia-frp
+          sh -n package/luci-app-lolia-frp/root/usr/libexec/lolia-frp/binary-manager
 
       - name: Build with official OpenWrt SDK
         uses: openwrt/gh-action-sdk@v8
