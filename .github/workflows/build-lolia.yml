@@ -8,9 +8,6 @@ on:
         required: true
         default: "dev"
         type: string
-  schedule:
-    - cron: "23 3 * * 1"
-  push:
 
 permissions:
   contents: read
