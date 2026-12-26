@@ -2,6 +2,13 @@
 
 架构无关（IPK `Architecture: all`）的 LuCI 管理应用，统一管理原版 FRP 与 Lolia-FRP。
 
+## 界面语言
+
+- **默认语言：简体中文**。首次安装时，如果 LuCI 尚未明确设置语言（为空或 `auto`），将默认切换为简体中文（`zh_cn`）。
+- **支持语言：简体中文、English、日本語**。
+- 不提供其他语言翻译。
+- 如果用户已经明确设置了 LuCI 语言，安装时不会覆盖该设置。可在 LuCI 系统语言设置中切换；对应翻译包由 OpenWrt/ImmortalWrt 的 LuCI 翻译机制提供。
+
 ## 功能
 
 - 单一 LuCI 菜单管理原版 FRP / Lolia-FRP。
