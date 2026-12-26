@@ -1,0 +1,154 @@
+#!/bin/sh
+# Manage upstream FRP/Lolia-FRP binaries without embedding them in the LuCI package.
+set -eu
+
+ENGINE="\${1:-}"
+MODE="\${2:-}"
+ROLE="\${3:-}"
+SOURCE="\${4:-}"
+BIN_DIR="/usr/bin"
+STAGE="/tmp/lolia-frp-binary.$$"
+LOCK="/var/lock/lolia-frp-binary-manager.lock"
+
+fail() {
+	echo "lolia-frp-binary-manager: $*" >&2
+	exit 1
+}
+
+cleanup() {
+	rm -rf "$STAGE"
+	rmdir "$LOCK" 2>/dev/null || true
+}
+trap cleanup EXIT HUP INT TERM
+
+case "$ENGINE" in
+	frp|lolia) ;;
+	*) fail "invalid engine" ;;
+esac
+
+mkdir -p "$STAGE"
+mkdir "$LOCK" 2>/dev/null || fail "another binary operation is running"
+
+binary_path() {
+	case "$ENGINE:$1" in
+		frp:client) echo "$BIN_DIR/frpc" ;;
+		frp:server) echo "$BIN_DIR/frps" ;;
+		lolia:client) echo "$BIN_DIR/lolia-frpc" ;;
+		lolia:server) echo "$BIN_DIR/lolia-frps" ;;
+		*) return 1 ;;
+	esac
+}
+
+check_binary() {
+	local file="$1" output
+	[ -f "$file" ] || fail "binary not found: $file"
+	chmod 700 "$file" || fail "cannot set executable permission: $file"
+	output="$("$file" --version 2>&1)" || fail "binary cannot execute on this device: $file: $output"
+	[ -n "$output" ] || fail "binary returned no version information: $file"
+	printf '%s\n' "$output"
+}
+
+download() {
+	local url="$1" output="$2"
+	if command -v uclient-fetch >/dev/null 2>&1; then
+		uclient-fetch -q -O "$output" "$url" || fail "download failed: $url"
+	elif command -v wget >/dev/null 2>&1; then
+		wget -q -O "$output" "$url" || fail "download failed: $url"
+	else
+		fail "uclient-fetch or wget is required for automatic synchronization"
+	fi
+}
+
+detect_arch() {
+	case "$(uname -m)" in
+		x86_64|amd64) echo "amd64" ;;
+		aarch64|arm64) echo "arm64" ;;
+		armv7*|armv6*|arm) echo "arm" ;;
+		mips) echo "mips" ;;
+		mipsel) echo "mipsle" ;;
+		mips64) echo "mips64" ;;
+		mips64el) echo "mips64le" ;;
+		loongarch64) echo "loong64" ;;
+		*) fail "unsupported CPU architecture: $(uname -m)" ;;
+	esac
+}
+
+install_one() {
+	local role="$1" source="$2" destination staged backup
+	destination="$(binary_path "$role")" || fail "invalid role: $role"
+	staged="$STAGE/$(basename "$destination").new"
+	cp "$source" "$staged" || fail "cannot stage $role binary"
+	chmod 700 "$staged" || fail "cannot set permissions on staged $role binary"
+	check_binary "$staged" >/dev/null
+	backup="\${destination}.previous"
+	if [ -e "$destination" ]; then
+		cp -p "$destination" "$backup" || fail "cannot back up existing binary: $destination"
+	fi
+	mv -f "$staged" "$destination" || fail "cannot install binary: $destination"
+	echo "Installed $destination"
+}
+
+restart_if_enabled() {
+	if [ "$(uci -q get lolia-frp.main.client_enable || true)" = "1" ] ||
+		[ "$(uci -q get lolia-frp.main.server_enable || true)" = "1" ]; then
+		/etc/init.d/lolia-frp restart || fail "binary installed, but service restart failed"
+	fi
+}
+
+case "$MODE" in
+	install)
+		case "$ROLE" in client|server) ;; *) fail "role must be client or server" ;; esac
+		[ -n "$SOURCE" ] || fail "manual source file is required"
+		case "$SOURCE" in /etc/luci-uploads/lolia-frp/*) ;; *) fail "source must be inside the LuCI upload staging directory" ;; esac
+		[ -f "$SOURCE" ] || fail "uploaded binary does not exist"
+		check_binary "$SOURCE"
+		/etc/init.d/lolia-frp stop >/dev/null 2>&1 || true
+		install_one "$ROLE" "$SOURCE"
+		rm -f "$SOURCE"
+		restart_if_enabled
+		;;
+	sync)
+		[ "$ROLE" = "all" ] || fail "sync mode requires role=all"
+		command -v jsonfilter >/dev/null 2>&1 || fail "jsonfilter is required for automatic synchronization"
+		command -v tar >/dev/null 2>&1 || fail "tar is required for automatic synchronization"
+		arch="$(detect_arch)"
+		if [ "$ENGINE" = "frp" ]; then
+			repository="fatedier/frp"
+			api="https://api.github.com/repos/$repository/releases/latest"
+		else
+			repository="Lolia-FRP/lolia-frp"
+			api="https://api.github.com/repos/$repository/releases/latest"
+		fi
+		download "$api" "$STAGE/release.json"
+		tag="$(jsonfilter -i "$STAGE/release.json" -e '@.tag_name' 2>/dev/null)"
+		[ -n "$tag" ] || fail "cannot determine latest release tag from $repository"
+		version="\${tag#v}"
+		if [ "$ENGINE" = "frp" ]; then
+			asset="frp_\${version}_linux_\${arch}.tar.gz"
+		else
+			asset="LoliaFrp_linux_\${arch}.tar.gz"
+		fi
+		base="https://github.com/$repository/releases/download/$tag"
+		download "$base/$asset" "$STAGE/$asset"
+		download "$base/sha256sum.txt" "$STAGE/sha256sum.txt"
+		expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name {print $1; exit}' "$STAGE/sha256sum.txt")"
+		[ -n "$expected" ] || fail "release checksum entry not found for $asset"
+		actual="$(sha256sum "$STAGE/$asset" | awk '{print $1}')"
+		[ "$actual" = "$expected" ] || fail "SHA256 verification failed for $asset"
+		mkdir "$STAGE/extract"
+		tar -xzf "$STAGE/$asset" -C "$STAGE/extract" || fail "cannot extract release archive"
+		client_source="$(find "$STAGE/extract" -type f -name frpc | head -n 1)"
+		server_source="$(find "$STAGE/extract" -type f -name frps | head -n 1)"
+		[ -n "$client_source" ] && [ -n "$server_source" ] || fail "release archive does not contain both frpc and frps"
+		check_binary "$client_source"
+		check_binary "$server_source"
+		/etc/init.d/lolia-frp stop >/dev/null 2>&1 || true
+		install_one client "$client_source"
+		install_one server "$server_source"
+		restart_if_enabled
+		echo "Synchronized $ENGINE release $tag for linux/$arch"
+		;;
+	*)
+		fail "mode must be install or sync"
+		;;
+esac
