@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\\n"
-"Language: zh_Hans\\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
 
 msgid "FRP 管理"
 msgstr "FRP 管理"
