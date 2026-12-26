@@ -1,5 +1,4 @@
 local fs = require "nixio.fs"
-local sys = require "luci.sys"
 local m = Map("lolia-frp", translate("FRP / Lolia-FRP"), translate("统一管理原版 FRP 与 Lolia-FRP。两套程序独立选择，客户端和服务端 TOML 分别保存。"))
 
 local s = m:section(NamedSection, "main", "main", translate("运行设置"))
@@ -16,17 +15,15 @@ local server = s:option(Flag, "server_enable", translate("启用服务端"))
 server.rmempty = false
 
 local function toml_option(title, filename, description)
-	local o = m:section(TypedSection, "main", title)
-	o.addremove = false
-	o.anonymous = true
-	local v = o:option(TextValue, "toml_" .. filename, title)
+	local section = m:section(SimpleSection)
+	local v = section:option(TextValue, "toml_" .. filename, title)
 	v.rows = 20
 	v.wrap = "off"
 	v.description = description
 	v.cfgvalue = function()
 		return fs.readfile("/etc/lolia-frp/" .. filename) or ""
 	end
-	v.write = function(self, section, value)
+	v.write = function(self, section_id, value)
 		local dir = "/etc/lolia-frp"
 		fs.mkdir(dir)
 		fs.mkdir(dir .. "/backups")
@@ -36,7 +33,10 @@ local function toml_option(title, filename, description)
 			local stamp = os.date("%Y%m%d-%H%M%S")
 			fs.writefile(dir .. "/backups/" .. filename .. "." .. stamp .. ".bak", old)
 		end
-		fs.writefile(path, value or "")
+		local ok = fs.writefile(path, value or "")
+		if not ok then
+			error("无法写入 " .. path)
+		end
 	end
 	v.remove = function() end
 	return v
@@ -55,7 +55,10 @@ st.cfgvalue = function()
 	}
 	local out = {}
 	for _, p in ipairs(paths) do
-		out[#out + 1] = (fs.access(p, "x") and "<span style='color:green'>" or "<span style='color:red'>") .. p .. (fs.access(p, "x") and " 已安装" or " 未安装") .. "</span>"
+		local exists = fs.access(p, "x")
+		local color = exists and "green" or "red"
+		local label = exists and " 已安装" or " 未安装"
+		out[#out + 1] = "<span style='color:" .. color .. "'>" .. p .. label .. "</span>"
 	end
 	return table.concat(out, "<br>")
 end
