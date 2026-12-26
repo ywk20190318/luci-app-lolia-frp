@@ -41,3 +41,89 @@ msgstr "Stored separately; UCI will not generate or overwrite this file."
 
 msgid "程序检测"
 msgstr "Binary Detection"
+msgid "运行状态"
+msgstr "Runtime Status"
+
+msgid "配置管理"
+msgstr "Configuration"
+
+msgid "FRP 运行状态"
+msgstr "FRP Runtime Status"
+
+msgid "查看客户端、服务端运行情况，执行服务控制并查看系统日志。"
+msgstr "Inspect client and server processes, control the service, and view system logs."
+
+msgid "运行中"
+msgstr "Running"
+
+msgid "未运行"
+msgstr "Stopped"
+
+msgid "未安装"
+msgstr "Not installed"
+
+msgid "客户端"
+msgstr "Client"
+
+msgid "服务端"
+msgstr "Server"
+
+msgid "服务控制"
+msgstr "Service Control"
+
+msgid "启动"
+msgstr "Start"
+
+msgid "停止"
+msgstr "Stop"
+
+msgid "重启"
+msgstr "Restart"
+
+msgid "最近日志"
+msgstr "Recent Logs"
+
+msgid "系统日志（最近 100 行）"
+msgstr "System Log (last 100 lines)"
+
+msgid "暂无相关日志"
+msgstr "No related log entries"
+
+msgid "程序文件检测"
+msgstr "Binary Detection"
+
+msgid "可执行文件"
+msgstr "Executable"
+
+msgid "已安装"
+msgstr "Installed"
+
+msgid "客户端 TOML"
+msgstr "Client TOML"
+
+msgid "服务端 TOML"
+msgstr "Server TOML"
+
+msgid "独立保存。保存前自动备份旧文件；启用客户端时保存后自动重启服务。"
+msgstr "Stored separately. The previous file is backed up before saving; the client restarts after saving when enabled."
+
+msgid "独立保存。保存前自动备份旧文件；启用服务端时保存后自动重启服务。"
+msgstr "Stored separately. The previous file is backed up before saving; the server restarts after saving when enabled."
+
+msgid "配置备份"
+msgstr "Configuration Backups"
+
+msgid "备份文件列表"
+msgstr "Backup Files"
+
+msgid "暂无备份文件"
+msgstr "No backup files"
+
+msgid "创建配置备份失败"
+msgstr "Failed to create configuration backup"
+
+msgid "写入临时配置文件失败"
+msgstr "Failed to write temporary configuration"
+
+msgid "替换配置文件失败"
+msgstr "Failed to replace configuration file"
