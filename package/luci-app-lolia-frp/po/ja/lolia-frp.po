@@ -121,3 +121,45 @@ msgstr "一時設定ファイルの書き込みに失敗しました"
 
 msgid "替换配置文件失败"
 msgstr "設定ファイルの置き換えに失敗しました"
+msgid "程序下载与安装指引"
+msgstr "実行ファイルのダウンロードとインストール"
+
+msgid "官方项目链接"
+msgstr "公式プロジェクトリンク"
+
+msgid "本插件仅提供 LuCI 管理界面，不包含 FRP 或 Lolia-FRP 可执行文件。请从项目官方发布页面下载适合设备架构的程序，并手动安装到下方指定路径。"
+msgstr "このパッケージは LuCI 管理画面のみを提供し、FRP または Lolia-FRP の実行ファイルは含みません。デバイスのアーキテクチャに合ったファイルを公式リリースからダウンロードし、以下のパスに手動で配置してください。"
+
+msgid "上游 FRP"
+msgstr "上流 FRP"
+
+msgid "官方仓库"
+msgstr "公式リポジトリ"
+
+msgid "官方网站与文档"
+msgstr "公式サイトとドキュメント"
+
+msgid "官方网站"
+msgstr "公式サイト"
+
+msgid "官方文档"
+msgstr "公式ドキュメント"
+
+msgid "下载发布版本"
+msgstr "リリースをダウンロード"
+
+msgid "安装路径"
+msgstr "インストール先"
+
+msgid "上游 FRP 客户端"
+msgstr "上流 FRP クライアント"
+
+msgid "上游 FRP 服务端"
+msgstr "上流 FRP サーバー"
+
+msgid "Lolia-FRP 客户端（请按此文件名放置）"
+msgstr "Lolia-FRP クライアント（このファイル名で配置）"
+
+msgid "Lolia-FRP 服务端（请按此文件名放置）"
+msgstr "Lolia-FRP サーバー（このファイル名で配置）"
+

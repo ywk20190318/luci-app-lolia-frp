@@ -1,24 +1,29 @@
 # luci-app-lolia-frp — OpenWrt / ImmortalWrt LuCI 管理插件
 
-本仓库交付一个架构无关的 LuCI 管理 IPK（`Architecture: all`），用于统一管理上游 FRP 与 Lolia-FRP。**本仓库不编译、不分发、不维护 frpc/frps 二进制文件**；请自行安装对应平台的程序文件。
+本仓库只交付 LuCI 管理界面安装包：**IPK（OpenWrt 24.10 / opkg）和 APK（OpenWrt 25.12 / apk）**。安装包为架构无关的界面包；不编译、不分发、不下载、不安装或更新任何 FRP/Lolia-FRP 二进制。
 
 ## 功能
 
-- 一个中文 LuCI 界面管理原版 FRP 与 Lolia-FRP。
+- 一个 LuCI 界面统一管理上游 FRP 与 Lolia-FRP。
 - 客户端、服务端独立启停，独立 TOML 配置。
 - 保存 TOML 时自动备份旧配置；启用中的对应服务会自动重启。
 - 显示程序文件检测、客户端/服务端进程状态及最近系统日志。
+- 显示上游 FRP 与 Lolia-FRP 的官方仓库、网站、文档和 Release 下载入口。
 - 配置与备份目录加入 sysupgrade 保留清单。
 - 默认简体中文，支持简体中文、英文、日文。
 
-## 程序文件（由用户自行提供）
+## 二进制文件由用户自行安装
 
-| 版本 | 客户端 | 服务端 |
+| 实现 | 客户端 | 服务端 |
 |---|---|---|
 | 上游 FRP | `/usr/bin/frpc` | `/usr/bin/frps` |
 | Lolia-FRP | `/usr/bin/lolia-frpc` | `/usr/bin/lolia-frps` |
 
-选择的实现必须与配置文件格式兼容。程序缺失或配置为空时，服务不会启动。
+官方来源：
+- 上游 FRP：<https://github.com/fatedier/frp> · <https://gofrp.org/> · <https://github.com/fatedier/frp/releases>
+- Lolia-FRP：<https://github.com/Lolia-FRP/lolia-frp> · <https://lolia.link/> · <https://docs.lolia.link/> · <https://github.com/Lolia-FRP/lolia-frp/releases>
+
+请根据设备 CPU 架构和系统环境下载程序。Lolia-FRP 的发布包中可执行文件默认名为 `frpc`；如需由本插件以 Lolia-FRP 模式管理，请将其放置为 `/usr/bin/lolia-frpc`。服务端对应文件为 `lolia-frps`。本插件不会代替用户下载或重命名二进制。
 
 ## 配置与持久化
 
@@ -27,16 +32,8 @@
 - 服务端 TOML：`/etc/lolia-frp/frps.toml`
 - 自动备份：`/etc/lolia-frp/backups/`
 
-TOML 是独立文件，不会由 UCI 自动生成或覆盖。每次通过 LuCI 保存时先备份旧文件。升级保留同时通过 `/etc/sysupgrade.conf` 维护。
-
 ## 构建
 
-GitHub Actions 在 OpenWrt 24.10.7 SDK 下分别使用 aarch64_generic 和 x86_64 SDK 构建并检查 IPK 控制信息中的 `Architecture: all`。两种 SDK 构建出的包应保持架构无关。手动触发：Actions → Build LuCI IPK。
+GitHub Actions 分别使用 OpenWrt 24.10.7 SDK 构建 IPK，以及 OpenWrt 25.12.0 SDK 构建 APK；每种格式使用 aarch64_generic 和 x86_64 SDK 验证架构无关元数据。安装包不包含 FRP 二进制。
 
-本地 SDK：
-
-```sh
-make package/luci-app-lolia-frp/compile V=s
-```
-
-构建成功与设备实测状态以 GitHub Actions 结果和实际安装测试为准；未通过验证前不宣称兼容性已完成。
+构建完成后从仓库 Actions 对应运行的 Artifacts 下载。手动触发：Actions → Build LuCI IPK and APK。

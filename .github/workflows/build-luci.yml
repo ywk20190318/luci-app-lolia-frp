@@ -1,4 +1,4 @@
-name: Build LuCI IPK
+name: Build LuCI IPK and APK
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - "package/luci-app-lolia-frp/**"
       - ".github/workflows/build-luci.yml"
+      - ".github/workflows/build-lolia.yml"
   pull_request:
     branches: [main]
     paths:
@@ -17,21 +18,31 @@ permissions:
   contents: read
 
 concurrency:
-  group: luci-ipk-${{ github.ref }}
+  group: luci-packages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: OpenWrt 24.10.7 / ${{ matrix.target }}
+    name: OpenWrt ${{ matrix.version }} / ${{ matrix.target }} / ${{ matrix.format }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        target:
-          - aarch64_generic
-          - x86_64
+        include:
+          - version: 24.10.7
+            target: aarch64_generic
+            format: ipk
+          - version: 24.10.7
+            target: x86_64
+            format: ipk
+          - version: 25.12.0
+            target: aarch64_generic
+            format: apk
+          - version: 25.12.0
+            target: x86_64
+            format: apk
     steps:
-      - name: Checkout package feed
+      - name: Checkout LuCI package feed
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -39,33 +50,48 @@ jobs:
       - name: Build with official OpenWrt SDK
         uses: openwrt/gh-action-sdk@v8
         env:
-          ARCH: ${{ matrix.target }}-24.10.7
+          ARCH: ${{ matrix.target }}-${{ matrix.version }}
+          FEED_DIR: ${{ github.workspace }}/package
           FEEDNAME: lolia
           PACKAGES: luci-app-lolia-frp
           INDEX: 0
           NO_REFRESH_CHECK: 1
           NO_SHFMT_CHECK: 1
 
-      - name: Verify architecture-independent package
+      - name: Verify package format and architecture independence
         shell: bash
+        env:
+          PACKAGE_FORMAT: ${{ matrix.format }}
         run: |
           set -euo pipefail
-          mapfile -t packages < <(find bin/packages -type f -name 'luci-app-lolia-frp_*.ipk')
-          test "${#packages[@]}" -gt 0
+          mapfile -t packages < <(find bin/packages -type f -name "luci-app-lolia-frp_*.\${PACKAGE_FORMAT}")
+          if [[ "${#packages[@]}" -eq 0 ]]; then
+            echo "No luci-app-lolia-frp .${PACKAGE_FORMAT} package was produced"
+            find bin -type f -maxdepth 6 -print || true
+            exit 1
+          fi
+
           for package in "${packages[@]}"; do
-            echo "Checking $package"
-            control="$(mktemp -d)"
-            (cd "$control" && ar x "$GITHUB_WORKSPACE/$package" control.tar.gz)
-            tar -xOzf "$control/control.tar.gz" ./control 2>/dev/null | grep -Eq '^Architecture: all$'
-            rm -rf "$control"
+            echo "Checking ${package}"
+            if [[ "${PACKAGE_FORMAT}" == "ipk" ]]; then
+              control="$(mktemp -d)"
+              (cd "$control" && ar x "$GITHUB_WORKSPACE/$package" control.tar.gz)
+              metadata="$(tar -xOzf "$control/control.tar.gz" ./control 2>/dev/null)"
+              printf '%s\n' "$metadata" | grep -Eq '^Architecture: all$'
+              rm -rf "$control"
+            else
+              metadata="$(tar -xOzf "$package" .PKGINFO 2>/dev/null)"
+              printf '%s\n' "$metadata" | grep -Eq '^arch = (all|noarch)$'
+            fi
           done
 
-      - name: Upload IPK and build logs
+      - name: Upload package and build logs
         uses: actions/upload-artifact@v4
         with:
-          name: luci-app-lolia-frp-openwrt-24.10.7-${{ matrix.target }}
+          name: luci-app-lolia-frp-openwrt-${{ matrix.version }}-${{ matrix.target }}-${{ matrix.format }}
           path: |
             bin/packages/**/*.ipk
+            bin/packages/**/*.apk
             logs/**
           if-no-files-found: error
           retention-days: 30

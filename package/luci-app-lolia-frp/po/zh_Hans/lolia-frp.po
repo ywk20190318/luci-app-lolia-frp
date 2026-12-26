@@ -121,3 +121,45 @@ msgstr "写入临时配置文件失败"
 
 msgid "替换配置文件失败"
 msgstr "替换配置文件失败"
+msgid "程序下载与安装指引"
+msgstr "程序下载与安装指引"
+
+msgid "官方项目链接"
+msgstr "官方项目链接"
+
+msgid "本插件仅提供 LuCI 管理界面，不包含 FRP 或 Lolia-FRP 可执行文件。请从项目官方发布页面下载适合设备架构的程序，并手动安装到下方指定路径。"
+msgstr "本插件仅提供 LuCI 管理界面，不包含 FRP 或 Lolia-FRP 可执行文件。请从项目官方发布页面下载适合设备架构的程序，并手动安装到下方指定路径。"
+
+msgid "上游 FRP"
+msgstr "上游 FRP"
+
+msgid "官方仓库"
+msgstr "官方仓库"
+
+msgid "官方网站与文档"
+msgstr "官方网站与文档"
+
+msgid "官方网站"
+msgstr "官方网站"
+
+msgid "官方文档"
+msgstr "官方文档"
+
+msgid "下载发布版本"
+msgstr "下载发布版本"
+
+msgid "安装路径"
+msgstr "安装路径"
+
+msgid "上游 FRP 客户端"
+msgstr "上游 FRP 客户端"
+
+msgid "上游 FRP 服务端"
+msgstr "上游 FRP 服务端"
+
+msgid "Lolia-FRP 客户端（请按此文件名放置）"
+msgstr "Lolia-FRP 客户端（请按此文件名放置）"
+
+msgid "Lolia-FRP 服务端（请按此文件名放置）"
+msgstr "Lolia-FRP 服务端（请按此文件名放置）"
+

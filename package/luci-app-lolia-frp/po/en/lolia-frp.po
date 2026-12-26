@@ -121,3 +121,45 @@ msgstr "Failed to write temporary configuration"
 
 msgid "替换配置文件失败"
 msgstr "Failed to replace configuration file"
+msgid "程序下载与安装指引"
+msgstr "Binary Download and Installation"
+
+msgid "官方项目链接"
+msgstr "Official Project Links"
+
+msgid "本插件仅提供 LuCI 管理界面，不包含 FRP 或 Lolia-FRP 可执行文件。请从项目官方发布页面下载适合设备架构的程序，并手动安装到下方指定路径。"
+msgstr "This package provides only the LuCI interface. It does not include FRP or Lolia-FRP executables. Download the build matching your device architecture from the official release page and install it manually at the paths below."
+
+msgid "上游 FRP"
+msgstr "Upstream FRP"
+
+msgid "官方仓库"
+msgstr "Source repository"
+
+msgid "官方网站与文档"
+msgstr "Official website and documentation"
+
+msgid "官方网站"
+msgstr "Official website"
+
+msgid "官方文档"
+msgstr "Official documentation"
+
+msgid "下载发布版本"
+msgstr "Download releases"
+
+msgid "安装路径"
+msgstr "Installation paths"
+
+msgid "上游 FRP 客户端"
+msgstr "Upstream FRP client"
+
+msgid "上游 FRP 服务端"
+msgstr "Upstream FRP server"
+
+msgid "Lolia-FRP 客户端（请按此文件名放置）"
+msgstr "Lolia-FRP client (use this filename)"
+
+msgid "Lolia-FRP 服务端（请按此文件名放置）"
+msgstr "Lolia-FRP server (use this filename)"
+

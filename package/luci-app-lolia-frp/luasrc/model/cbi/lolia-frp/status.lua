@@ -1,5 +1,6 @@
 local fs = require "nixio.fs"
 local sys = require "luci.sys"
+local util = require "luci.util"
 local uci = require "luci.model.uci".cursor()
 
 local m = Map("lolia-frp", translate("FRP 运行状态"),
@@ -18,7 +19,7 @@ local selected = names[engine] or names.frp
 local function process_state(binary)
 	local pid = sys.exec("pidof " .. binary .. " 2>/dev/null")
 	if pid and pid:match("%d") then
-		return translate("运行中") .. " (PID: " .. luci.util.pcdata(pid:gsub("%s+$", "")) .. ")"
+		return translate("运行中") .. " (PID: " .. util.pcdata(pid:gsub("%s+$", "")) .. ")"
 	end
 	return translate("未运行")
 end
@@ -60,7 +61,7 @@ log.cfgvalue = function()
 		output = translate("暂无相关日志")
 	end
 	return "<pre style='white-space:pre-wrap;max-height:480px;overflow:auto'>" ..
-		luci.util.pcdata(output) .. "</pre>"
+		util.pcdata(output) .. "</pre>"
 end
 
 return m
