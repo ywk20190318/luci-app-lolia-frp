@@ -15,8 +15,8 @@ get_binary() {
 	case "$(get_engine):$role" in
 		frp:client) echo "/usr/bin/frpc" ;;
 		frp:server) echo "/usr/bin/frps" ;;
-		lolia:client) echo "/usr/bin/frpc" ;;
-		lolia:server) echo "/usr/bin/frps" ;;
+		lolia:client) echo "/usr/bin/lolia-frpc" ;;
+		lolia:server) echo "/usr/bin/lolia-frps" ;;
 		*) return 1 ;;
 	esac
 }
