@@ -2,8 +2,8 @@
 
 mkdir -p /etc/lolia-frp/backups /etc/luci-uploads/lolia-frp
 chmod 700 /etc/luci-uploads/lolia-frp
-[ -f /etc/lolia-frp/frpc.toml ] || install -m 600 /dev/null /etc/lolia-frp/frpc.toml
-[ -f /etc/lolia-frp/frps.toml ] || install -m 600 /dev/null /etc/lolia-frp/frps.toml
+[ -f /etc/lolia-frp/frpc.toml ] || : > /etc/lolia-frp/frpc.toml
+[ -f /etc/lolia-frp/frps.toml ] || : > /etc/lolia-frp/frps.toml
 chmod 700 /etc/lolia-frp/backups
 chmod 600 /etc/lolia-frp/frpc.toml /etc/lolia-frp/frps.toml
 
