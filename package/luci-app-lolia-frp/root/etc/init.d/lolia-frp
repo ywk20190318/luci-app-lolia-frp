@@ -7,7 +7,7 @@ USE_PROCD=1
 CONFIG_DIR="/etc/lolia-frp"
 
 get_engine() {
-	uci -q get lolia-frp.main.engine || echo "frp"
+	uci -q get lolia-frp.main.engine || echo "lolia"
 }
 
 get_binary() {
@@ -15,8 +15,8 @@ get_binary() {
 	case "$(get_engine):$role" in
 		frp:client) echo "/usr/bin/frpc" ;;
 		frp:server) echo "/usr/bin/frps" ;;
-		lolia:client) echo "/usr/bin/lolia-frpc" ;;
-		lolia:server) echo "/usr/bin/lolia-frps" ;;
+		lolia:client) echo "/usr/bin/frpc" ;;
+		lolia:server) echo "/usr/bin/frps" ;;
 		*) return 1 ;;
 	esac
 }
