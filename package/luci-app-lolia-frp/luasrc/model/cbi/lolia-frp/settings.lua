@@ -10,7 +10,55 @@ local STAGE_DIR = "/etc/luci-uploads/lolia-frp"
 local MAX_CONFIG_SIZE = 1024 * 1024
 
 local m = Map("lolia-frp", translate("FRP / Lolia-FRP"),
-	translate("统一管理原版 FRP 与 Lolia-FRP。客户端和服务端 TOML 独立保存，不由 UCI 生成。"))
+	translate("在同一页面查看运行状态、粘贴或导入 TOML 配置，并保存、启动和管理客户端/服务端。"))
+
+-- Runtime overview and service controls on the same page as configuration.
+local runtime = m:section(SimpleSection, translate("运行状态"))
+local selected_engine = uci:get("lolia-frp", "main", "engine") or "frp"
+local runtime_bins = selected_engine == "lolia" and
+	{ client = "/usr/bin/lolia-frpc", server = "/usr/bin/lolia-frps" } or
+	{ client = "/usr/bin/frpc", server = "/usr/bin/frps" }
+
+local function runtime_value(role, title)
+	local v = runtime:option(DummyValue, "runtime_" .. role, title)
+	v.rawhtml = true
+	v.cfgvalue = function()
+		local path = runtime_bins[role]
+		local binary = path:match("([^/]+)$")
+		local installed = fs.access(path, "x")
+		local pid = installed and sys.exec("pidof " .. binary .. " 2>/dev/null") or ""
+		local running = pid and pid:match("%d") ~= nil
+		local enabled = uci:get("lolia-frp", "main", role .. "_enable") == "1"
+		local state = running and (translate("运行中") .. " · PID " .. util.pcdata(pid:gsub("%s+$", ""))) or
+			(enabled and translate("已启用，当前未运行") or translate("未启用"))
+		local color = running and "#16803c" or (installed and "#b45309" or "#b91c1c")
+		local config = role == "client" and CONFIG_DIR .. "/frpc.toml" or CONFIG_DIR .. "/frps.toml"
+		local stat = fs.stat(config)
+		local config_state = stat and stat.size > 0 and translate("配置文件存在") or translate("配置文件为空或不存在")
+		local binary_state = installed and translate("二进制已安装") or (translate("未找到二进制") .. "：" .. path)
+		return "<div style='line-height:1.9'><strong style='color:" .. color .. "'>" ..
+			util.pcdata(state) .. "</strong><br><span>" .. util.pcdata(binary_state) ..
+			"</span><br><span>" .. util.pcdata(config) .. " · " .. util.pcdata(config_state) .. "</span></div>"
+	end
+end
+runtime_value("client", translate("客户端 frpc"))
+runtime_value("server", translate("服务端 frps"))
+
+local controls = m:section(SimpleSection, translate("服务控制"))
+local function service_button(name, title, command, style)
+	local b = controls:option(Button, name, title)
+	b.inputtitle = title
+	b.inputstyle = style
+	b.write = function()
+		local rc = sys.call("/etc/init.d/lolia-frp " .. command .. " >/dev/null 2>&1")
+		if rc ~= 0 then
+			error(translate("服务操作失败，请检查启用状态、二进制文件和配置文件，并查看系统日志"))
+		end
+	end
+end
+service_button("start_service", translate("启动"), "start", "apply")
+service_button("restart_service", translate("重启 / 应用配置"), "restart", "apply")
+service_button("stop_service", translate("停止"), "stop", "reset")
 
 local s = m:section(NamedSection, "main", "main", translate("运行设置"))
 s.addremove = false
@@ -43,8 +91,10 @@ local function validate_toml(role, value)
 	end
 
 	local binary = binary_for(role)
+	-- Allow editing and saving before the optional FRP binary is installed.
+	-- If present, its verify command remains mandatory.
 	if not fs.access(binary, "x") then
-		return nil, translate("未找到当前版本的可执行文件，无法调用其 verify 命令校验配置") .. "：" .. binary
+		return true
 	end
 
 	local tmp = "/tmp/lolia-frp-validate-" .. role .. ".toml"
@@ -130,10 +180,10 @@ end
 
 local function toml_option(title, filename, role, description)
 	local section = m:section(SimpleSection)
-	local v = section:option(TextValue, "toml_" .. filename, title)
-	v.rows = 24
+	local v = section:option(TextValue, "toml_" .. filename, title .. "（可直接粘贴完整 TOML 文本）")
+	v.rows = 28
 	v.wrap = "off"
-	v.description = description .. " " .. translate("保存前使用当前所选二进制的 verify 命令校验；校验失败不会覆盖原配置。")
+	v.description = description .. " " .. translate("可直接在下方粘贴或编辑完整 TOML 文本后保存。若对应二进制已安装，保存前会调用 verify 校验；未安装时允许先保存，安装二进制后再启动。校验失败不会覆盖原配置。")
 	v.rmempty = false
 	v.cfgvalue = function()
 		return fs.readfile(CONFIG_DIR .. "/" .. filename) or ""
